@@ -465,6 +465,29 @@ The managed block `sync.sh` writes to `~/.claude/CLAUDE.md` tells agents:
 `sync.sh` symlinks every `skills/*/` directory into `~/.claude/skills/`, so all
 of these are available in every project on the machine.
 
+### Opt-in installs for other clients
+
+Preview and install an individual skill with the standalone installer:
+
+```sh
+bash install-user-skills.sh --dry-run codex short-brief
+bash install-user-skills.sh codex short-brief
+bash install-user-skills.sh agy short-brief
+```
+
+Most skills in this repo assume Claude Code tools or session files.
+`short-brief` is portable. Before installing another skill for Codex or agy,
+check its `SKILL.md` for tool and client requirements.
+
+The `codex` target links into `~/.agents/skills/`. Antigravity CLI 1.5.22 also
+discovers skills there, with `~/.gemini/config/skills/` taking precedence when
+names collide. Use the `agy` target to install in that Antigravity-specific
+directory.
+
+The installer checks every requested skill and destination before creating
+links. If a destination changes during installation, earlier links may remain.
+Client settings are untouched. Restart the client and check its skill picker.
+
 ### Setup and sync
 
 - **`/claude-shared`** — the front door. Guided setup: detects what's already
