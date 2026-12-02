@@ -448,6 +448,20 @@ The managed block `sync.sh` writes to `~/.claude/CLAUDE.md` tells agents:
 `sync.sh` symlinks every `skills/*/` directory into `~/.claude/skills/`, so all
 of these are available in every project on the machine.
 
+### Opt-in installs for other clients
+
+Preview and install an individual skill with the standalone installer:
+
+```sh
+bash install-user-skills.sh --dry-run codex short-brief
+bash install-user-skills.sh codex short-brief
+bash install-user-skills.sh agy short-brief
+```
+
+The clients are `claude`, `codex`, and `agy`. The installer checks each source
+and reports existing destination conflicts. It leaves client settings alone.
+Restart the client and check its skill picker after installing.
+
 ### Setup and sync
 
 - **`/claude-shared`** — the front door. Guided setup: detects what's already
