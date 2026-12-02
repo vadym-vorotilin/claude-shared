@@ -299,6 +299,23 @@ alone, the repo's own `agy/agy-statusline.sh` included, as is a file `jq`
 cannot parse. Other keys, `stack_with_default` included, are kept. Inside agy,
 `/statusline off` and `/statusline on` switch it.
 
+### In Codex CLI
+
+The [TOML preset](codex/statusline.toml) uses the built-in footer fields
+available in Codex CLI 0.173.0. It shows the project, Git branch, model and
+reasoning effort, context used, and remaining 5-hour and weekly quota when
+available.
+
+Copy the `status_line` setting into the `[tui]` table in
+`~/.codex/config.toml` (or `$CODEX_HOME/config.toml` if set). Add the
+table if it is missing. If it already contains `status_line`, replace that
+setting. Open a new session to load it, or use `/statusline` in Codex to
+change the selection or order.
+
+Codex draws only built-in fields on a single line. Git working-tree flags,
+prompt-cache metrics, and job progress are unavailable in that footer.
+See the [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference#tui).
+
 ## The agent panel
 
 Live subagents get a row each in the agent panel below the prompt, laid out in
