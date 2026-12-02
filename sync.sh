@@ -72,7 +72,7 @@ sync_portable_skills() {
   local client=$1 skill failed=0
   for skill in "${portable_skills[@]}"; do
     # Install individually so an existing user skill does not block the rest.
-    if ! bash "$repo/install-user-skills.sh" "$client" "$skill"; then
+    if ! bash "$repo/install-user-skills.sh" --managed "$client" "$skill"; then
       failed=1
     fi
   done

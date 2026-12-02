@@ -43,7 +43,7 @@ teardown() { common_teardown; }
 
 @test "default sync detects a Codex executable without jq or Claude" {
   mkdir -p "$TEST_TMP/bin"
-  for tool in bash dirname ln mkdir cat readlink mktemp rm; do
+  for tool in bash dirname ln mkdir cat readlink mktemp rm mv rmdir; do
     ln -s "$(command -v "$tool")" "$TEST_TMP/bin/$tool"
   done
   ln -s "$TEST_TMP/bin/bash" "$TEST_TMP/bin/codex"
@@ -132,9 +132,8 @@ SH
   assert_equal "$status" 0
 
   mkdir -p "$checkout"
-  cp -R "$REPO/agy" "$checkout/"
-  # Exercise the status-line migration independently of skill link conflicts.
-  run bash "$checkout/agy/sync-statusline.sh" "$checkout/agy/agy-statusline.sh"
+  cp -R "$REPO/agy" "$REPO/skills" "$REPO/sync.sh" "$REPO/install-user-skills.sh" "$checkout/"
+  run bash "$checkout/sync.sh" --client agy
   assert_equal "$status" 0
   assert_equal "$(jq -r .statusLine.command "$settings")" "'$checkout/agy/agy-statusline.sh'"
 
@@ -153,4 +152,21 @@ SH
   run bash "$REPO/sync.sh" --client agy
   assert_equal "$status" 0
   assert_equal "$(jq -r .statusLine.command "$agy_home/settings.json")" "$REPO/agy/agy-statusline.sh"
+}
+
+@test "portable skill links follow checkout moves even when another link conflicts" {
+  run bash "$REPO/sync.sh" --client codex --client agy
+  assert_equal "$status" 0
+  rm "$HOME/.agents/skills/short-brief"
+  ln -s "$TEST_TMP/personal/short-brief" "$HOME/.agents/skills/short-brief"
+  for checkout in "$TEST_TMP/second checkout" "$TEST_TMP/third checkout"; do
+    mkdir -p "$checkout"
+    cp -R "$REPO/agy" "$REPO/skills" "$REPO/sync.sh" "$REPO/install-user-skills.sh" "$checkout/"
+    run bash "$checkout/sync.sh" --client codex --client agy
+    assert_equal "$status" 1
+    assert_contains "$output" "Conflict:"
+    assert_equal "$(readlink "$HOME/.agents/skills/short-brief")" "$TEST_TMP/personal/short-brief"
+    assert_equal "$(readlink "$HOME/.agents/skills/progress")" "$checkout/skills/progress"
+    assert_equal "$(readlink "$HOME/.gemini/config/skills/short-brief")" "$checkout/skills/short-brief"
+  done
 }

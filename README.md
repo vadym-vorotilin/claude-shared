@@ -476,7 +476,10 @@ default is the original Claude setup.
 Codex and Antigravity get the portable skills `disk-cleanup`, `grill-review`,
 `look`, `migrate-repo-agents`, `progress`, `review-pr`, and `short-brief`.
 Each link is checked individually so an existing skill remains in place and
-other skills can still install. A Codex or Antigravity skill conflict is reported with a nonzero exit.
+other skills can still install. Links recorded by sync follow checkout moves.
+If you installed links with an earlier version, sync once from their original
+checkout to record them before moving.
+A Codex or Antigravity skill conflict is reported with a nonzero exit.
 Claude also gets its existing client-specific skills and configuration, and
 logs and skips custom skill paths without failing the sync.
 
