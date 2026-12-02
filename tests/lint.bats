@@ -24,13 +24,13 @@ template_tokens() { grep -oE '\{\{[A-Z0-9_]+\}\}' "$(TEMPLATE)" | sort -u; }
 @test "settings.shared.json statusLine command matches the deployed script" {
   cmd="$(jq -r '.statusLine.command' "$REPO/claude/settings.shared.json")"
   assert_contains "$cmd" "statusline-command.sh"
-  grep -q 'statusline-command.sh' "$REPO/sync.sh" || fail "sync.sh does not deploy statusline-command.sh"
+  grep -q 'statusline-command.sh' "$REPO/claude/sync.sh" || fail "Claude sync does not deploy statusline-command.sh"
 }
 
 @test "settings.shared.json subagentStatusLine command matches the deployed script" {
   cmd="$(jq -r '.subagentStatusLine.command' "$REPO/claude/settings.shared.json")"
   assert_contains "$cmd" "subagent-statusline-command.sh"
-  grep -q 'subagent-statusline-command.sh' "$REPO/sync.sh" || fail "sync.sh does not deploy subagent-statusline-command.sh"
+  grep -q 'subagent-statusline-command.sh' "$REPO/claude/sync.sh" || fail "Claude sync does not deploy subagent-statusline-command.sh"
 }
 
 @test "CLAUDE.snippet.md carries both managed-block markers" {

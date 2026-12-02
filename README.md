@@ -8,8 +8,8 @@ setup that should be identical on every machine — the colored status line, a f
 core `settings.json` keys, and a set of reusable skills — instead of hand-copying
 dotfiles around.
 
-**What it does.** `./sync.sh` deploys those pieces into `~/.claude` on whatever
-machine you run it from: it's idempotent, merges rather than overwrites (so
+**What it does.** `./sync.sh` syncs skills and native settings for detected clients.
+Its Claude setup deploys into `~/.claude`: it's idempotent, merges rather than overwrites (so
 machine-specific config is preserved), and backs up `settings.json` first. Clone
 the repo on a new machine, run `sync.sh` once, and that machine's Claude
 environment matches the others — after which you can manage everything from inside
@@ -292,11 +292,11 @@ status line they draw with:
   number.
 - There is **no progress line**: agy's session has no Claude session id.
 
-`sync.sh` sets agy's `statusLine` when agy is installed (`~/.gemini/antigravity-cli`
-exists) and the file has no status line command yet, or one already running
-an installed copy, `…/.claude/agy-statusline.sh`. Any other command is left
-alone, the repo's own `agy/agy-statusline.sh` included, as is a file `jq`
-cannot parse. Other keys, `stack_with_default` included, are kept. Inside agy,
+When Antigravity CLI is selected, `sync.sh` creates or updates its status
+line in `~/.gemini/antigravity-cli/settings.json`. It sets a missing command
+and updates a previously synced command, including after moving the checkout.
+It also recognizes legacy `…/.claude/agy-statusline.sh` commands. It preserves custom commands, other keys such as `stack_with_default`, and
+settings files that `jq` cannot parse. Inside agy,
 `/statusline off` and `/statusline on` switch it.
 
 ### In Codex CLI
@@ -464,6 +464,29 @@ The managed block `sync.sh` writes to `~/.claude/CLAUDE.md` tells agents:
 
 `sync.sh` symlinks every `skills/*/` directory into `~/.claude/skills/`, so all
 of these are available in every project on the machine.
+
+### Sync across clients
+
+Run `./sync.sh` to detect Claude Code, Codex, and Antigravity CLI by their
+executables or existing configuration directories. Use repeatable
+`--client claude`, `--client codex`, or `--client agy` flags to select clients
+explicitly, including on a fresh machine. If no client is detectable, the
+default is the original Claude setup.
+
+Codex and Antigravity get the portable skills `disk-cleanup`, `grill-review`,
+`look`, `migrate-repo-agents`, `progress`, `review-pr`, and `short-brief`.
+Each link is checked individually so an existing skill remains in place and
+other skills can still install. Links recorded by sync follow checkout moves.
+If you installed links with an earlier version, sync once from their original
+checkout to record them before moving.
+A Codex or Antigravity skill conflict is reported with a nonzero exit.
+Claude also gets its existing client-specific skills and configuration, and
+logs and skips custom skill paths without failing the sync.
+
+Sync installs the Codex footer preset for a new config file. Apply it manually
+if your Codex config already exists. For Antigravity CLI, sync configures the
+shared status line unless the user has selected a custom command. When Claude
+is outside the selected clients, it uses the adapter in this checkout.
 
 ### Opt-in installs for other clients
 
@@ -696,23 +719,21 @@ eligible issue). Commit the written file in the target repo.
 
 ### What `sync.sh` writes
 
-Running `./sync.sh` touches your `~/.claude` in five ways. It is idempotent and
-backs up `settings.json` before merging:
+The [multi-client setup](#sync-across-clients) selects native settings and skills for each client. For Claude Code, sync backs up `settings.json` before merging and updates these five areas:
 
 1. Copies the status line scripts, their shared helpers, the progress
    writer and the kill-guard hook to `~/.claude/`, and `pidjail` to
    `~/.claude/bin/`. The progress hook (PostToolUse) and the kill guard
    (PreToolUse) are each added once to `settings.json`, after any hooks
-   already there. When agy is installed, its `statusLine` is pointed at
-   `agy-statusline.sh` ([In agy](#in-agy)).
+   already there.
 2. Deep-merges the shared keys into `~/.claude/settings.json` (local-only keys
    preserved; the prior file is backed up to `settings.json.bak.<timestamp>`).
    The shared keys win on conflict, so a local `model` or `effortLevel` is
    overwritten.
 3. Symlinks **every** `skills/*/` directory into `~/.claude/skills/` — the whole
    set listed under **Shared skills** above, not just one. A real (non-symlink)
-   directory already at that name is left untouched, so an existing local copy of
-   a skill shadows the shared one until you remove it.
+   directory or custom symlink already at that name is preserved. Links from
+   the previously synced checkout move to the current checkout.
 4. Inserts/updates a small **managed block** in `~/.claude/CLAUDE.md` pointing at
    `/claude-shared`, with the kill guard's rule for agents
    ([The kill guard](#the-kill-guard)). The block is delimited by `<!-- >>> claude-shared … -->` /
@@ -754,7 +775,7 @@ claude/settings.shared.json
 ./sync.sh --pull          # git pull, then deploy
 ```
 
-…or, inside Claude Code, run the **`/sync-claude-env`** skill.
+For Claude Code alone, run `./sync.sh --pull --client claude` or use **`/sync-claude-env`**.
 
 ## Push a local change
 
@@ -778,7 +799,7 @@ Pushing is a separate decision: look at `git diff --cached` first, and push only
 when you are happy with it. The repo may be public, so nothing that identifies a
 private project, path or machine belongs in it.
 
-Then, once the change is pushed, run `./sync.sh --pull` (or `/sync-claude-env`) on the other machines.
+Once the change is pushed, run `./sync.sh --pull` on the other machines. Use `/sync-claude-env` to update Claude Code alone.
 
 ## Tests
 
