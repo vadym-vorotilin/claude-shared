@@ -5,11 +5,10 @@ description: Use when a session will dispatch subagents or workflow agents and m
 
 # agency — the right model and effort for each piece of work
 
-A dispatch without model and effort settings uses the harness defaults.
-A session on the top tier at high effort then runs every helper there,
-including the ones that only grep, read a log or rename a symbol. Sessions left
-to choose also choose differently each time: the same caller survey goes out
-cheap/low in one session and mid/medium in the next.
+A bare dispatch uses the harness defaults. In Claude Code and Codex, the
+worker inherits the parent model and effort unless a role or configured
+default overrides them. A top-tier session at high effort can therefore
+spend that tier on a helper that only locates callers.
 
 **Choose a task row before dispatch.** Read [matrix.md](matrix.md) for the
 task rows and escalation rules, then [harnesses.md](harnesses.md) for how to

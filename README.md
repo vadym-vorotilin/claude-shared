@@ -500,8 +500,9 @@ bash install-user-skills.sh agy short-brief
 ```
 
 Most skills in this repo assume Claude Code tools or session files.
-`short-brief` is portable. Before installing another skill for Codex or agy,
-check its `SKILL.md` for tool and client requirements.
+See [Sync across clients](#sync-across-clients) for the portable skills.
+Before installing a skill outside that list for Codex or agy, check its
+`SKILL.md` for tool and client requirements.
 
 The `codex` target links into `~/.agents/skills/`. Antigravity CLI 1.5.22 also
 discovers skills there, with `~/.gemini/config/skills/` taking precedence when

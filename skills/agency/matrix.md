@@ -41,9 +41,9 @@ unmeasured default.
 | Advisor: a ruling or verdict unsure on top, or a task on top that needs escalating | strongest | high (xhigh if the one before ran at xhigh) |
 | Orchestration: the session itself | top | medium |
 
-- **Every dispatch applies the row's tier and effort** using the current
-  harness controls in [harnesses.md](harnesses.md). Report defaults when the
-  tool does not expose an override.
+- Apply each row via [harnesses.md](harnesses.md). High or above, or an
+  explicit user or workflow requirement, needs a configured effort. Use a
+  separate session if native dispatch cannot set it. Otherwise report defaults.
 - **Unknown kind:** the closest row. Work that could ship is never below mid,
   and its gate review is always top.
 - **Review is not where quota is saved.** Bound a reviewer's length, not its

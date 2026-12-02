@@ -69,12 +69,14 @@ reply before dispatching:
 
 - **A spec already exists?** Then it is an implementation approach, not
   research: its row is "An approach later work builds on".
-- Use **Locate** for finding paths or callers and **Read and extract** for
-  summarizing material. Use **Explain a subsystem** when a leg must trace
-  behavior across defaults, overrides, or tests and judge their implications.
-  Keep synthesis and the final recommendation in the main session.
+- Use **Locate** to find paths or callers and **Read and extract** to
+  summarize supplied material. These legs stay cheap even when the topic
+  is hard. Use the **Web research** rows to find and summarize web sources,
+  and **Explain a subsystem** to trace behavior across defaults, overrides,
+  or tests. Keep synthesis, judgment, and the recommendation in the main
+  session, with the independent adversarial check in step 5.
 - **The session's own effort is not a default for legs.** A session at xhigh
-  for its synthesis still dispatches its surveys at low.
+  for its synthesis still uses the cheap tier for locating and extraction.
 - **Escalate one leg, not the set** (`../agency/matrix.md` → "Escalation").
 - Legs that would read the same files are one leg. Independent legs go out in
   one message, in the background.
@@ -107,8 +109,8 @@ the reports that are already back. Use native wait and status tools. In Claude C
   it breaks and why, not just whether the target fits.
 - For a recommendation that later work will build on, give an independent
   reviewer the decision question and evidence without your proposed
-  conclusion. Report a pending check
-  when no independent reviewer is available.
+  conclusion. Use the matrix's high-effort adversarial check. If no
+  independent reviewer can run with that setting, report the check pending.
 
 ## 6. Report
 
@@ -136,7 +138,7 @@ In the log, and a short version in the reply:
 ## Red flags — stop
 
 - Omitting a model or effort setting the dispatch tool supports
-- A top-tier or high-effort leg whose job is to locate or summarise
+- A locating or extraction leg above its row or harness mapping without a reason
 - Relaunching every leg because one came back weak
 - A heavy benchmark on the user's laptop when a compute host is named
 - A recommendation resting on a cheap leg's claim nobody opened
