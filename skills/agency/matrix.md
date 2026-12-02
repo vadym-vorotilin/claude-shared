@@ -3,7 +3,7 @@
 The one place this repo maps work to a tier and an effort. Other skills name a
 row here; they never carry their own table.
 
-## Tiers
+## Claude Code model tiers
 
 | Class | Model today | Agent tool `model` |
 |---|---|---|
@@ -41,8 +41,9 @@ unmeasured default.
 | Advisor: a ruling or verdict unsure on top, or a task on top that needs escalating | strongest | high (xhigh if the one before ran at xhigh) |
 | Orchestration: the session itself | top | medium |
 
-- **Every dispatch names `model` and `effort`** from its row. The session's own
-  is never a helper's default.
+- **Every dispatch applies the row's tier and effort** using the current
+  harness controls in [harnesses.md](harnesses.md). Report defaults when the
+  tool does not expose an override.
 - **Unknown kind:** the closest row. Work that could ship is never below mid,
   and its gate review is always top.
 - **Review is not where quota is saved.** Bound a reviewer's length, not its

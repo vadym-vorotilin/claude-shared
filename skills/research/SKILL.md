@@ -7,23 +7,16 @@ description: Run a research spike or investigation — split it into legs (code 
 
 A research request usually needs several kinds of work at once: locate code,
 read sources on the web, measure something, and then judge. Those kinds need
-very different models. A subagent dispatched without `model` and `effort`
-**inherits the session's**, unless its agent definition or a configured default
-subagent model says otherwise — so a session running on the top tier at high
-effort silently runs three read-only code surveys on the top tier at high
-effort. Stopping and relaunching them costs the minutes already spent, and the
-user should not have to point it out.
-
-**Core rule: every dispatch names its model and its effort, from the `/agency`
-row its leg kind maps to (table below), before it goes out.** Read
-`../agency/matrix.md` before the first dispatch; it holds the tiers, the rows
-and the escalation rule.
+different model and effort settings. **Choose the `agency` row for each
+leg before dispatch** using the table below. Use the session's controls to
+apply those settings and identify defaults you cannot override.
 
 ## What this assumes
 
-- **Claude Code** with the Agent tool's `model` and `effort` settings, and the
-  `Explore` and `general-purpose` agent types. Elsewhere, map "cheap / mid /
-  top tier" onto whatever models the harness offers.
+- Read [agency's harness guide](../agency/harnesses.md) along with its matrix
+  before dispatching. Use the session's native tools and permissions. Without
+  delegation, run evidence-gathering legs serially. For an independent
+  adversarial check, use a separate reviewer session or report it pending.
 - **Web search** for web legs. Without it, say so and drop those legs; never
   answer them from memory.
 - A **compute host** for heavy runs is optional. Use one only when the user's or
@@ -63,7 +56,7 @@ reply before dispatching:
 
     leg — agent type — model / effort — why
 
-| Leg kind | Agent type | `/agency` row |
+| Leg kind | Claude agent type or equivalent role | `/agency` row |
 |---|---|---|
 | Locate: where is X, what calls Y, map a directory | `Explore` | Locate |
 | Explain: how a subsystem works, its constraints and invariants | `Explore` | Explain a subsystem |
@@ -76,8 +69,8 @@ reply before dispatching:
 
 - **A spec already exists?** Then it is an implementation approach, not
   research: its row is "An approach later work builds on".
-- **Locating and summarising are not judgment.** They go cheap even when the
-  topic is hard; the hard part is yours, in step 5.
+- **Use the locate or extraction row for evidence gathering.** Keep synthesis
+  and judgment in the main session.
 - **The session's own effort is not a default for legs.** A session at xhigh
   for its synthesis still dispatches its surveys at low.
 - **Escalate one leg, not the set** (`../agency/matrix.md` → "Escalation").
@@ -98,8 +91,8 @@ directory there, in the background. Copying data to it is part of the plan:
 start the copy early, and never copy secrets, keys or tokens to it.
 
 While legs run, do the work only you can: measurement setup, the log, reading
-the reports that are already back. Waiting long on a leg: see
-`../cache-warmth/SKILL.md`.
+the reports that are already back. Use native wait and status tools. In Claude Code, see
+`../cache-warmth/SKILL.md` for long waits.
 
 ## 5. Synthesise — yourself
 
@@ -110,8 +103,9 @@ the reports that are already back. Waiting long on a leg: see
   measured and which are estimated.
 - **Reach the limits.** When the question is "how far can this go", find where
   it breaks and why, not just whether the target fits.
-- For a recommendation that later work will build on, dispatch the adversarial
-  check (table) with the evidence, not your conclusion.
+- For a recommendation that later work will build on, give an independent
+  reviewer the evidence for the adversarial check. Report a pending check
+  when no independent reviewer is available.
 
 ## 6. Report
 
