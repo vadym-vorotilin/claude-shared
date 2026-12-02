@@ -473,8 +473,9 @@ executables or existing configuration directories. Use repeatable
 explicitly, including on a fresh machine. If no client is detectable, the
 default is the original Claude setup.
 
-Codex and Antigravity get the portable skills `disk-cleanup`, `grill-review`,
-`look`, `migrate-repo-agents`, `progress`, `review-pr`, and `short-brief`.
+Codex and Antigravity get the portable skills `agency`, `disk-cleanup`,
+`grill-review`, `look`, `migrate-repo-agents`, `progress`, `research`,
+`review-pr`, `short-brief`, and `smart-compact`.
 Each link is checked individually so an existing skill remains in place and
 other skills can still install. Links recorded by sync follow checkout moves.
 If you installed links with an earlier version, sync once from their original
@@ -540,8 +541,9 @@ Client settings are untouched. Restart the client and check its skill picker.
 
 - **`/agency`** — pick the model and effort for each piece of work instead of
   letting every subagent inherit the session's. Run it at the start of a
-  subagent-driven session: from then on every dispatch names its model and
-  effort from one matrix (`skills/agency/matrix.md`) — cheap for locating, mid
+  subagent-driven session to select model and effort from one matrix
+  (`skills/agency/matrix.md`) and apply the client's available controls.
+  Use cheap for locating, mid
   for most building, top for load-bearing work and any review that gates a
   merge, the strongest tier only as an advisor — and the session says once
   when its own model looks wrong for the work ahead. `/orchestrating-issue-runs`,
@@ -611,9 +613,9 @@ Client settings are untouched. Restart the client and check its skill picker.
   (from an optional deadline, e.g. `/pause 17:30`), drain helpers and timers,
   save the handoff, and end with a ready-to-paste `/compact` line. It never
   pushes without the project's or your say-so.
-- **`/smart-compact`** — compact without stopping: a ready-to-paste `/compact`
-  line whose keep text names every agent, job and timer still running, with
-  the IDs needed to reach them afterwards. Stops nothing.
+- **`/smart-compact`** — prepare a checkpoint with the handles for active
+  agents, jobs and timers, then give the current client's compaction
+  instructions. Active work keeps running.
 - **`/research`** — run a research spike: frame the question, split it into
   legs (code surveys, web research, benchmarks, design), dispatch each on the
   model and effort its kind needs (from `/agency`) instead of inheriting the

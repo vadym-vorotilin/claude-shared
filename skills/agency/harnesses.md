@@ -14,7 +14,10 @@ Choose the agent type for the tools the worker needs.
 ## Codex
 
 Use native subagents when the session permits delegation. If the dispatch
-tool exposes model and reasoning effort, set them directly. Where the
+tool exposes model and reasoning effort, set them directly. If overrides
+require a fresh context (`fork_turns: "none"` in tools that offer it), give
+the worker a self-contained brief. If full context is essential, verify and
+report the inherited settings. Where the
 client uses configured agent roles, choose a role with the row's model and
 `model_reasoning_effort`; check the available roles and models before
 dispatch. For example, use GPT-6 Luna for narrow evidence gathering when the account
@@ -29,13 +32,19 @@ See [Codex subagents](https://developers.openai.com/codex/subagents).
 
 ## Antigravity CLI
 
-Use the native delegation tool if the current session offers one. Select
-the model and effort there if supported. For a separate session, inspect
-`agy models` for the account's available models, then use the CLI's
-`--model` and `--effort` controls and the workspace sandbox appropriate to
-the brief. Keep production write access and approval settings under the
-user's control. Use a faster available model for locating work and a
-stronger available model for a merge-gating review.
+When the session exposes `invoke_subagent` with a `Model` selector, map
+**cheap** to `flash_lite`, **mid** to `flash`, and **top** to `pro`. Use
+`pro` for strongest-tier advice when the selector offers no stronger
+option. Set the model explicitly and give the worker its role and scope.
+
+If the tool schema offers no effort parameter, record the matrix effort as
+a target and the applied effort as unavailable. A fresh native reviewer
+can still provide independent review. When the task requires an explicitly
+set effort, use a separate session or report the review pending.
+
+For a separate session, check `agy models` for the account's available
+models. Use the CLI's `--model` and `--effort` controls and the sandbox
+appropriate to the brief.
 
 ## A required control is unavailable
 

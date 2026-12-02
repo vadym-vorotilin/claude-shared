@@ -1,6 +1,6 @@
 ---
 name: smart-compact
-description: Use when the user wants to compact the conversation and keep working — "/smart-compact", "compact", "give me the compact command", "prepare for compaction", "write the /compact line", "context is getting big, let's compact". Prepares a checkpoint with the handles for running agents, jobs and timers, and tells the user how to compact in the current client. Stops nothing. For ending work (drain, save, stop helpers) use /pause instead.
+description: Use when the user wants to compact the conversation and keep working — "/smart-compact", "compact", "give me the compact command", "prepare for compaction", "write the /compact line", "context is getting big, let's compact". Prepares a checkpoint with the handles for running agents, jobs and timers, and tells the user how to compact in the current client. Stops nothing. For ending work, use a pause workflow.
 ---
 
 # smart-compact — prepare a checkpoint for compaction
@@ -25,8 +25,8 @@ compaction. Keep helpers, background commands, monitors and loops running.
   if the user's rules allow committing without asking.
 
 If the user also says the work ends — "pause" or "/pause", "drain", "wrap up",
-"stop", "for today", "heading off", or a deadline — this is a pause: use
-`/pause`.
+"stop", "for today", "heading off", or a deadline — follow the pause workflow if available. Otherwise
+ask which active work to leave running before changing its state.
 
 ## 1. Read the clock and take inventory
 
@@ -67,10 +67,11 @@ Choose the next step for the current client.
   in the composer.
   If their surface offers no compaction control, leave the checkpoint in
   the thread and explain that it is ready for a handoff.
-- **Antigravity CLI:** give the keep text as ordinary text. The
-  `agy conversations compact` command operates on saved idle conversations.
-  Leave the active conversation running and use an in-session control only
-  if the current client exposes one for the user.
+- **Antigravity CLI:** give the keep text as ordinary text. If the prompt box
+  exposes [`/compact`](https://antigravity.google/docs/commands/compact), give
+  `/compact Preserve the checkpoint above. Report what survived. Wait for my next instruction before taking action.`
+  Offer bare `/compact` if the user wants to compact without a follow-up turn.
+  If the control is unavailable, leave the checkpoint in the thread.
 - **Other surfaces:** provide the checkpoint and name a compaction control
   only if the client exposes one. Report actual compaction only if the client
   confirms it.

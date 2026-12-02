@@ -54,7 +54,7 @@ for it.
 List the legs, then write the **dispatch plan** — one line each — in the
 reply before dispatching:
 
-    leg — agent type — model / effort — why
+    leg — agent type — model / effort — matrix row — why
 
 | Leg kind | Claude agent type or equivalent role | `/agency` row |
 |---|---|---|
@@ -69,8 +69,10 @@ reply before dispatching:
 
 - **A spec already exists?** Then it is an implementation approach, not
   research: its row is "An approach later work builds on".
-- **Use the locate or extraction row for evidence gathering.** Keep synthesis
-  and judgment in the main session.
+- Use **Locate** for finding paths or callers and **Read and extract** for
+  summarizing material. Use **Explain a subsystem** when a leg must trace
+  behavior across defaults, overrides, or tests and judge their implications.
+  Keep synthesis and the final recommendation in the main session.
 - **The session's own effort is not a default for legs.** A session at xhigh
   for its synthesis still dispatches its surveys at low.
 - **Escalate one leg, not the set** (`../agency/matrix.md` → "Escalation").
@@ -104,7 +106,8 @@ the reports that are already back. Use native wait and status tools. In Claude C
 - **Reach the limits.** When the question is "how far can this go", find where
   it breaks and why, not just whether the target fits.
 - For a recommendation that later work will build on, give an independent
-  reviewer the evidence for the adversarial check. Report a pending check
+  reviewer the decision question and evidence without your proposed
+  conclusion. Report a pending check
   when no independent reviewer is available.
 
 ## 6. Report
@@ -124,15 +127,15 @@ In the log, and a short version in the reply:
 > Question: can the `ledgerd` export job handle 50× today's file size?
 > Decision: rewrite the exporter now, or after the next release.
 >
->     survey exporter + callers — Explore — haiku / low — locate only
->     read storage layer limits — Explore — sonnet / medium — explain constraints
->     web: streaming parquet writers — general-purpose — sonnet / medium — summarise sources
->     bench current exporter at 1×/10×/50× — general-purpose — sonnet / medium — on the build host
+>     survey exporter + callers — Explore — haiku / low — Locate — find callers
+>     read storage layer limits — Explore — sonnet / medium — Explain a subsystem — trace constraints
+>     web: streaming parquet writers — general-purpose — sonnet / medium — Web research — compare sources
+>     bench current exporter at 1×/10×/50× — general-purpose — sonnet / medium — Benchmark, prototype — run on the build host
 >     synthesis — me
 
 ## Red flags — stop
 
-- A dispatch with no `model` or no `effort` — it falls back to the session's
+- Omitting a model or effort setting the dispatch tool supports
 - A top-tier or high-effort leg whose job is to locate or summarise
 - Relaunching every leg because one came back weak
 - A heavy benchmark on the user's laptop when a compute host is named
