@@ -29,11 +29,26 @@ case "$1" in
 esac
 shift
 
+destination_state() {
+  local link="$destination/$1" target="$source_dir/$1"
+  if [ -L "$link" ] && [ "$(readlink "$link")" = "$target" ]; then
+    printf 'installed'
+  elif [ -e "$link" ] || [ -L "$link" ]; then
+    printf 'conflict'
+  else
+    printf 'missing'
+  fi
+}
+
 status=0
 for name in "$@"; do
   case "$name" in ""|[!a-z0-9]*|*[!a-z0-9-]*) usage ;; esac
   if [ ! -f "$source_dir/$name/SKILL.md" ]; then
     printf 'Missing skill: %s\n' "$source_dir/$name/SKILL.md" >&2
+    status=1
+  fi
+  if [ "$(destination_state "$name")" = conflict ]; then
+    printf 'Conflict: %s already exists\n' "$destination/$name" >&2
     status=1
   fi
 done
@@ -42,9 +57,10 @@ done
 for name in "$@"; do
   target="$source_dir/$name"
   link="$destination/$name"
-  if [ -L "$link" ] && [ "$(readlink "$link")" = "$target" ]; then
+  state=$(destination_state "$name")
+  if [ "$state" = installed ]; then
     printf 'Installed: %s\n' "$link"
-  elif [ -e "$link" ] || [ -L "$link" ]; then
+  elif [ "$state" = conflict ]; then
     printf 'Conflict: %s already exists\n' "$link" >&2
     status=1
   elif [ "$dry_run" -eq 1 ]; then
