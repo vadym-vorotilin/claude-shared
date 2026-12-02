@@ -1,0 +1,11 @@
+# Merge status_line into the [tui] table in your Codex config.
+# The fields below are available in Codex CLI 0.173.0.
+[tui]
+status_line = [
+    "project-name",
+    "git-branch",
+    "model-with-reasoning",
+    "context-used",
+    "five-hour-limit",
+    "weekly-limit",
+]
