@@ -474,6 +474,10 @@ of these are available in every project on the machine.
 
 ### Installing skills into a project
 
+- **`/migrate-repo-agents`** — plan or pilot a move to shared instructions
+  and skills across Claude Code, Codex, and Antigravity. It checks repo
+  boundaries, existing local files, and safe rollout.
+
 - **`/add-handoff`** — install the reusable `/handoff` session-continuity skill
   into another project, tailored to that repo. The template lives in
   `templates/handoff/SKILL.md`; see [Per-repo skill templates](#per-repo-skill-templates).
