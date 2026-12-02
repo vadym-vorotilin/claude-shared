@@ -58,3 +58,18 @@ install_skills() { run "$REPO/install-user-skills.sh" "$@"; }
   assert_equal "$status" 0
   assert_equal "$(readlink "$HOME/.gemini/config/skills/example")" "$source/example"
 }
+
+@test "dry run and install both refuse obstructed destination directories" {
+  touch "$HOME/.agents"
+  ln -s "$HOME/absent" "$HOME/.gemini"
+  for client in codex agy; do
+    install_skills --dry-run "$client" short-brief
+    assert_equal "$status" 1
+    assert_contains "$output" "cannot be used as a directory"
+    install_skills "$client" short-brief
+    assert_equal "$status" 1
+    assert_contains "$output" "cannot be used as a directory"
+  done
+  [ -f "$HOME/.agents" ]
+  [ -L "$HOME/.gemini" ]
+}

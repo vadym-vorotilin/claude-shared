@@ -29,6 +29,16 @@ case "$1" in
 esac
 shift
 
+# A missing directory can be created only if the first existing ancestor is a directory.
+dir="$destination"
+while [ ! -d "$dir" ]; do
+  if [ -e "$dir" ] || [ -L "$dir" ]; then
+    printf 'Conflict: %s cannot be used as a directory\n' "$dir" >&2
+    exit 1
+  fi
+  dir=$(dirname "$dir")
+done
+
 destination_state() {
   local link="$destination/$1" target="$source_dir/$1"
   if [ -L "$link" ] && [ "$(readlink "$link")" = "$target" ]; then
