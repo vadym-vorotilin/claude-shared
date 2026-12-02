@@ -1,20 +1,14 @@
 ---
 name: progress
-description: Give a short, timestamped progress update — count, estimated percentage and ETA in one header line — then keep working. Load this skill rather than answering from memory; it injects the clock time when it loads. Use when the user asks "progress?", "ETA?", "progress, ETA?", "how far along?", "how long left?", or "/progress" — typically mid-task, while work is still running.
+description: Give a short, timestamped progress update — count, estimated percentage and ETA in one header line — then keep working. Load this skill to get a fresh timestamp before reporting. Use when the user asks "progress?", "ETA?", "progress, ETA?", "how far along?", "how long left?", or "/progress" — typically mid-task, while work is still running.
 ---
 
 # progress — a glance, not a report
 
-Assumes Claude Code skill shell injection, a POSIX `date`, and Bash. For a full
-account of a long session, use `/short-brief` instead.
+For a full account of a long session, use `short-brief` instead.
 
-**Timestamp.** Rendered by `date` when this text loaded:
-
-> !`date '+%Y-%m-%d %H:%M %Z'`
-
-Use it only if this text arrived in this turn and the line shows a time;
-otherwise run `date '+%Y-%m-%d %H:%M %Z'` with Bash. **Never write a
-time that did not come from `date` output in this turn.**
+Get the current local time from the client's clock tool or run
+`date '+%Y-%m-%d %H:%M %Z'` in a shell. Use the timestamp from this turn.
 
 **Shape** — nothing before it; omit any bullet with nothing to say (never
 "Blocked: nothing"). **Every bullet under ~8 words, done and idle forms

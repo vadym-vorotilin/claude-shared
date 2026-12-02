@@ -17,7 +17,7 @@ loop on this PR. If the user did not, ask before the first post.
 
 - `gh` installed and authenticated, with a token that can **write** reviews and push to the PR's
   branch, and git set up to use it for HTTPS (`gh auth setup-git`).
-- A **GitHub-hosted** PR, and a harness that can dispatch subagents. A review you write yourself
+- A **GitHub-hosted** PR, and independent review through a reviewer agent or a separate reviewer session. A review you write yourself
   doesn't count: the reviewer has to be an agent that did not write the code.
 - A local clone of the repo. Any remote layout works, because everything is fetched from the base
   repo by URL, not from `origin`.
@@ -38,10 +38,13 @@ loop on this PR. If the user did not, ask before the first post.
    state,headRefOid,headRefName,baseRefName,isCrossRepository`. If `state` isn't `OPEN`, stop and
    say so. For a delta round, check the last reviewed sha is still an ancestor (`git merge-base --is-ancestor <old> <head>`). If it isn't (a
    force-push), or git can't find the sha, review the whole PR again.
-2. Dispatch a **reviewer** agent, with `reviewer-brief.md` filled in, on the model and effort of
-   `../agency/matrix.md`'s "Review that gates a merge" row — high effort when the PR touches what its
-   "Load-bearing" row lists, or when unsure. One review per round, and a fresh agent each round. If it reports being unsure of a finding or of its verdict, that one question goes to
-   the matrix's "Advisor" row, never the whole review.
+2. Dispatch a fresh **reviewer** agent with `reviewer-brief.md` filled in.
+   Use the client's native reviewer controls, with high effort for changes
+   that affect safety, data integrity, or a merge gate. In Claude Code, use
+   the “Review that gates a merge” row in `../agency/matrix.md` when available.
+   If a finding is uncertain, send that specific question to an independent
+   reviewer. If the client cannot dispatch a reviewer, use a separate
+   reviewer session opened by the owner and wait for its findings.
 3. Read its numbered findings. No findings means step 6. Otherwise every finding is fixed **in this
    PR**, blocking or not, when the fix is cheap.
    - A finding that needs the user's call, or isn't cheap to fix, ends the loop: stop and ask, with

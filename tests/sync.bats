@@ -14,7 +14,13 @@ teardown() {
   common_teardown
 }
 
-run_sync() { run bash "$REPO/sync.sh"; }
+run_sync() {
+  if [ -d "$HOME/.gemini/antigravity-cli" ]; then
+    run bash "$REPO/sync.sh" --client claude --client agy
+  else
+    run bash "$REPO/sync.sh" --client claude
+  fi
+}
 
 # ------------------------------------------------------------- FEATURES ----
 
@@ -270,7 +276,7 @@ file_mode() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
     echo "exec \"$real_awk\" \"\$@\""
   } > "$TEST_TMP/bin/awk"
   chmod +x "$TEST_TMP/bin/awk"
-  PATH="$TEST_TMP/bin:$PATH" run bash "$REPO/sync.sh"
+  PATH="$TEST_TMP/bin:$PATH" run bash "$REPO/sync.sh" --client claude
   assert_equal "$status" 1
   refute_contains "$output" "Synced"
   cmp "$HOME/.claude/CLAUDE.md" "$TEST_TMP/before" || fail "CLAUDE.md was modified"
@@ -294,7 +300,7 @@ make_failing_mv() {
   printf '%s\n' 'TOP' "$MD_START" 'stale' "$MD_END" 'BOTTOM' > "$HOME/.claude/CLAUDE.md"
   cp "$HOME/.claude/CLAUDE.md" "$TEST_TMP/before"
   make_failing_mv
-  PATH="$TEST_TMP/bin:$PATH" run bash "$REPO/sync.sh"
+  PATH="$TEST_TMP/bin:$PATH" run bash "$REPO/sync.sh" --client claude
   assert_equal "$status" 1
   refute_contains "$output" "Synced"
   assert_contains "$output" "CLAUDE.md"
@@ -308,7 +314,7 @@ make_failing_mv() {
   ln -s "$TEST_TMP/dotfiles/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
   cp "$TEST_TMP/dotfiles/CLAUDE.md" "$TEST_TMP/before"
   make_failing_mv
-  PATH="$TEST_TMP/bin:$PATH" run bash "$REPO/sync.sh"
+  PATH="$TEST_TMP/bin:$PATH" run bash "$REPO/sync.sh" --client claude
   assert_equal "$status" 1
   refute_contains "$output" "Synced"
   assert_symlink "$HOME/.claude/CLAUDE.md"
@@ -321,7 +327,7 @@ make_failing_mv() {
   printf 'MY PERSONAL NOTES\n' > "$HOME/.claude/CLAUDE.md"   # no markers: the append path
   cp "$HOME/.claude/CLAUDE.md" "$TEST_TMP/before"
   make_failing_mv
-  PATH="$TEST_TMP/bin:$PATH" run bash "$REPO/sync.sh"
+  PATH="$TEST_TMP/bin:$PATH" run bash "$REPO/sync.sh" --client claude
   assert_equal "$status" 1
   refute_contains "$output" "Synced"
   assert_contains "$output" "CLAUDE.md"
@@ -350,7 +356,7 @@ make_failing_mv() {
     # exercise the read-only case for real.
     command -v setpriv >/dev/null || skip "running as root without setpriv"
     chown -R 65534:65534 "$TEST_TMP"
-    run setpriv --reuid=65534 --regid=65534 --clear-groups bash "$REPO/sync.sh"
+    run setpriv --reuid=65534 --regid=65534 --clear-groups bash "$REPO/sync.sh" --client claude
   else
     run_sync
   fi
@@ -410,7 +416,7 @@ file_owner() { stat -c %u "$1" 2>/dev/null || stat -f %u "$1"; }
   chown -R 65534:65534 "$TEST_TMP"
   chown 0:0 "$HOME/.claude/CLAUDE.md"
   chmod 644 "$HOME/.claude/CLAUDE.md"
-  run setpriv --reuid=65534 --regid=65534 --clear-groups bash "$REPO/sync.sh"
+  run setpriv --reuid=65534 --regid=65534 --clear-groups bash "$REPO/sync.sh" --client claude
   assert_equal "$status" 0
   body="$(cat "$HOME/.claude/CLAUDE.md")"
   refute_contains "$body" "stale"
@@ -431,7 +437,7 @@ wait_until() { # tries command...
   done
 }
 
-@test "TERM during the write exits 143, leaves CLAUDE.md byte-identical and no temp" {
+@test "TERM during a combined sync write exits 143, leaves CLAUDE.md byte-identical and no temp" {
   mkdir -p "$HOME/.claude" "$TEST_TMP/bin"
   printf 'MY PERSONAL NOTES\n' > "$HOME/.claude/CLAUDE.md"   # no markers: the append path
   cp "$HOME/.claude/CLAUDE.md" "$TEST_TMP/before"
@@ -454,7 +460,7 @@ wait_until() { # tries command...
   } > "$TEST_TMP/bin/cat"
   chmod +x "$TEST_TMP/bin/cat"
 
-  PATH="$TEST_TMP/bin:$PATH" bash "$REPO/sync.sh" > "$TEST_TMP/out" 2>&1 3>&- &
+  PATH="$TEST_TMP/bin:$PATH" bash "$REPO/sync.sh" --client claude --client codex > "$TEST_TMP/out" 2>&1 3>&- &
   SYNC_PID=$!
   wait_until 200 test -e "$TEST_TMP/cat-started" || fail "sync never reached the append"
   kill -TERM "$SYNC_PID"
@@ -494,7 +500,7 @@ wait_until() { # tries command...
     echo "exec \"$real_awk\" \"\$@\""
   } > "$TEST_TMP/bin/awk"
   chmod +x "$TEST_TMP/bin/awk"
-  PATH="$TEST_TMP/bin:$PATH" run bash "$REPO/sync.sh"
+  PATH="$TEST_TMP/bin:$PATH" run bash "$REPO/sync.sh" --client claude
   assert_equal "$status" 1
   refute_contains "$output" "Synced"
   cmp "$HOME/.claude/CLAUDE.md" "$TEST_TMP/before" || fail "CLAUDE.md was modified"
@@ -517,7 +523,7 @@ make_pull_fixture() {
   echo 'PULLED SNIPPET LINE' >> "$TEST_TMP/seed/claude/CLAUDE.snippet.md"
   git -C "$TEST_TMP/seed" commit -q -am up
   git -C "$TEST_TMP/seed" push -q "$TEST_TMP/origin.git" HEAD:main
-  run bash "$TEST_TMP/clone/sync.sh" --pull
+  run bash "$TEST_TMP/clone/sync.sh" --pull --client claude
   assert_equal "$status" 0
   assert_contains "$(cat "$HOME/.claude/CLAUDE.md")" "PULLED SNIPPET LINE"
   assert_contains "$output" "Synced"
@@ -528,7 +534,7 @@ make_pull_fixture() {
   git -C "$TEST_TMP/seed" rm -q claude/CLAUDE.snippet.md
   git -C "$TEST_TMP/seed" commit -q -m drop
   git -C "$TEST_TMP/seed" push -q "$TEST_TMP/origin.git" HEAD:main
-  run bash "$TEST_TMP/clone/sync.sh" --pull
+  run bash "$TEST_TMP/clone/sync.sh" --pull --client claude
   assert_equal "$status" 1
   assert_contains "$output" "snippet"
   [ ! -e "$HOME/.claude/settings.json" ] || fail "settings.json was written"
@@ -543,7 +549,7 @@ make_pull_fixture() {
   cp -R "$REPO/claude" "$REPO/agy" "$REPO/skills" "$REPO/sync.sh" "$TEST_TMP/repo/"
   rm "$TEST_TMP/repo/claude/CLAUDE.snippet.md"
   rm -f "$HOME/.claude/claude-shared-repo"
-  run bash "$TEST_TMP/repo/sync.sh"
+  run bash "$TEST_TMP/repo/sync.sh" --client claude
   assert_equal "$status" 1
   assert_contains "$output" "snippet"
   cmp "$HOME/.claude/CLAUDE.md" "$TEST_TMP/before" || fail "the managed block was deleted"
@@ -651,7 +657,7 @@ make_pull_fixture() {
 @test "agy: a symlink loop is reported and the sync finishes" {
   d="$HOME/.gemini/antigravity-cli"; mkdir -p "$d"
   ln -s settings.json "$d/settings.json"
-  run timeout 60 bash "$REPO/sync.sh"
+  run timeout 60 bash "$REPO/sync.sh" --client claude --client agy
   assert_equal "$status" 0
   assert_contains "$output" "symlink loop"
   assert_executable "$HOME/.claude/kill-guard-hook.sh"
