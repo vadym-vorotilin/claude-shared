@@ -73,3 +73,11 @@ install_skills() { run "$REPO/install-user-skills.sh" "$@"; }
   [ -f "$HOME/.agents" ]
   [ -L "$HOME/.gemini" ]
 }
+
+@test "a copied installer works with an explicit source" {
+  cp "$REPO/install-user-skills.sh" "$TEST_TMP/installer"
+  run "$TEST_TMP/installer" --source "$REPO/skills" --dry-run codex short-brief
+  assert_equal "$status" 0
+  assert_contains "$output" "Would link"
+  assert_equal "$(ls -A "$HOME")" ""
+}

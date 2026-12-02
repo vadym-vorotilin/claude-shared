@@ -7,14 +7,14 @@ usage() {
   exit 2
 }
 
-source_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/skills" && pwd -P)
+source_dir="$(dirname "${BASH_SOURCE[0]}")/skills"
 dry_run=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) dry_run=1; shift ;;
     --source)
       [ "$#" -ge 2 ] || usage
-      source_dir=$(cd -- "$2" && pwd -P)
+      source_dir=$2
       shift 2 ;;
     *) break ;;
   esac
@@ -28,6 +28,7 @@ case "$1" in
   *) usage ;;
 esac
 shift
+source_dir=$(cd -- "$source_dir" && pwd -P)
 
 # A missing directory can be created only if the first existing ancestor is a directory.
 dir="$destination"
