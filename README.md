@@ -294,8 +294,8 @@ status line they draw with:
 
 When Antigravity CLI is selected, `sync.sh` creates or updates its status
 line in `~/.gemini/antigravity-cli/settings.json`. It sets a missing command
-and updates a command pointing to an installed `…/.claude/agy-statusline.sh`.
-It preserves custom commands, other keys such as `stack_with_default`, and
+and updates a previously synced command, including after moving the checkout.
+It also recognizes legacy `…/.claude/agy-statusline.sh` commands. It preserves custom commands, other keys such as `stack_with_default`, and
 settings files that `jq` cannot parse. Inside agy,
 `/statusline off` and `/statusline on` switch it.
 
@@ -476,8 +476,9 @@ default is the original Claude setup.
 Codex and Antigravity get the portable skills `disk-cleanup`, `grill-review`,
 `look`, `migrate-repo-agents`, `progress`, `review-pr`, and `short-brief`.
 Each link is checked individually so an existing skill remains in place and
-other skills can still install. A conflict is reported with a nonzero exit.
-Claude also gets its existing client-specific skills and configuration.
+other skills can still install. A Codex or Antigravity skill conflict is reported with a nonzero exit.
+Claude also gets its existing client-specific skills and configuration, and
+logs and skips custom skill paths without failing the sync.
 
 Sync installs the Codex footer preset for a new config file. Apply it manually
 if your Codex config already exists. For Antigravity CLI, sync configures the
@@ -771,7 +772,7 @@ claude/settings.shared.json
 ./sync.sh --pull          # git pull, then deploy
 ```
 
-…or, inside Claude Code, run the **`/sync-claude-env`** skill.
+For Claude Code alone, run `./sync.sh --pull --client claude` or use **`/sync-claude-env`**.
 
 ## Push a local change
 
@@ -795,7 +796,7 @@ Pushing is a separate decision: look at `git diff --cached` first, and push only
 when you are happy with it. The repo may be public, so nothing that identifies a
 private project, path or machine belongs in it.
 
-Then, once the change is pushed, run `./sync.sh --pull` (or `/sync-claude-env`) on the other machines.
+Once the change is pushed, run `./sync.sh --pull` on the other machines. Use `/sync-claude-env` to update Claude Code alone.
 
 ## Tests
 

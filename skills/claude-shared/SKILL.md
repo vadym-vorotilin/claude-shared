@@ -17,7 +17,7 @@ don't dump all the docs; ask, then act.
   `~/projects/claude-shared` is just the conventional fallback — if neither
   exists, ask where the repo was cloned. If the marker file is missing, this is
   likely a **fresh machine** — the repo was cloned but never synced. Offer to run
-  `"$SHARED/sync.sh"` first.
+  `"$SHARED/sync.sh" --client claude` first.
 - **Status line:** are `~/.claude/statusline-command.sh` and
   `~/.claude/subagent-statusline-command.sh` present and referenced by
   `statusLine.command` and `subagentStatusLine.command` in
@@ -53,10 +53,10 @@ Only include options that are relevant. If it's a fresh machine, lead with a
 
 Run each selected action, then move to the next:
 
-- **Status line + core settings** → run `"$SHARED/sync.sh"` (deploys status line,
+- **Status line + core settings** → run `"$SHARED/sync.sh" --client claude` (deploys status line,
   merges settings non-destructively, installs the shared skills). Tell the user to
   restart Claude Code so the status line takes effect.
-- **Pull latest** → run `"$SHARED/sync.sh" --pull`. (Equivalent to the
+- **Pull latest** → run `"$SHARED/sync.sh" --pull --client claude`. (Equivalent to the
   `/sync-claude-env` skill.)
 - **Install /handoff** → ask which repo (path), then **invoke the `add-handoff`
   skill** for that path. Don't reimplement it here — it handles repo inspection,

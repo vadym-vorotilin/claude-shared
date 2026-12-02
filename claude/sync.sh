@@ -14,16 +14,14 @@
 #                                      and a PostToolUse entry in settings.json
 #   - agy/agy-cache.py              -> ~/.claude/agy-cache.py (read by the next)
 #   - agy/agy-statusline.sh         -> ~/.claude/agy-statusline.sh, beside the
-#                                      status line it draws with, and agy's
-#                                      statusLine in ~/.gemini/antigravity-cli/
-#                                      settings.json when agy is installed
+#                                      status line it draws with
 #   - claude/kill-guard-hook.sh      -> ~/.claude/kill-guard-hook.sh,
 #                                      and a PreToolUse entry in settings.json
 #   - claude/pidjail                 -> ~/.claude/bin/pidjail
 #   - claude/settings.shared.json   -> merged into ~/.claude/settings.json
 #                                      (shared keys win; local-only keys preserved)
 #   - skills/*/                      -> symlinked into ~/.claude/skills/
-#                                      (ALL shared skills; real dirs left untouched)
+#                                      (ALL shared skills; custom paths preserved)
 #   - claude/CLAUDE.snippet.md       -> a managed block in ~/.claude/CLAUDE.md
 #                                      (only the text between the markers is touched)
 #   - this checkout's path           -> ~/.claude/claude-shared-repo
@@ -280,4 +278,4 @@ printf '%s\n' "$REPO" > "$CLAUDE_DIR/claude-shared-repo"
 
 echo
 echo "✓ Synced. Restart Claude Code (or open a new session) to pick up the statusline."
-echo "  Re-sync anytime with the /sync-claude-env skill, or: $REPO/sync.sh --pull"
+echo "  Re-sync anytime with the /sync-claude-env skill, or: $REPO/sync.sh --pull --client claude"

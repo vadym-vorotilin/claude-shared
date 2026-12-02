@@ -118,3 +118,39 @@ SH
   assert_equal "$status" 0
   assert_contains "$output" "Test"
 }
+
+@test "Antigravity refreshes a managed command after changing clients or moving the checkout" {
+  checkout="$TEST_TMP/new checkout"
+  settings="$HOME/.gemini/antigravity-cli/settings.json"
+  run bash "$REPO/sync.sh" --client agy
+  assert_equal "$status" 0
+  assert_equal "$(jq -r .statusLine.command "$settings")" "$REPO/agy/agy-statusline.sh"
+  run bash "$REPO/sync.sh" --client claude --client agy
+  assert_equal "$status" 0
+  assert_equal "$(jq -r .statusLine.command "$settings")" "$HOME/.claude/agy-statusline.sh"
+  run bash "$REPO/sync.sh" --client agy
+  assert_equal "$status" 0
+
+  mkdir -p "$checkout"
+  cp -R "$REPO/agy" "$checkout/"
+  # Exercise the status-line migration independently of skill link conflicts.
+  run bash "$checkout/agy/sync-statusline.sh" "$checkout/agy/agy-statusline.sh"
+  assert_equal "$status" 0
+  assert_equal "$(jq -r .statusLine.command "$settings")" "'$checkout/agy/agy-statusline.sh'"
+
+  printf '%s\n' '{"statusLine":{"type":"command","command":"/opt/custom/agy/agy-statusline.sh"}}' > "$settings"
+  run bash "$REPO/sync.sh" --client agy
+  assert_equal "$status" 0
+  assert_equal "$(jq -r .statusLine.command "$settings")" "/opt/custom/agy/agy-statusline.sh"
+}
+
+@test "an unreadable Antigravity marker does not block a fresh settings file" {
+  [ "$(id -u)" != 0 ] || skip "root can read the marker"
+  agy_home="$HOME/.gemini/antigravity-cli"
+  mkdir -p "$agy_home"
+  touch "$agy_home/claude-shared-statusline-command"
+  chmod 000 "$agy_home/claude-shared-statusline-command"
+  run bash "$REPO/sync.sh" --client agy
+  assert_equal "$status" 0
+  assert_equal "$(jq -r .statusLine.command "$agy_home/settings.json")" "$REPO/agy/agy-statusline.sh"
+}

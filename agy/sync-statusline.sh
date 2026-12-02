@@ -2,14 +2,27 @@
 set -euo pipefail
 log() { printf '  › %s\n' "$1"; }
 
-# agy (the Antigravity CLI), when installed: point its custom status line at
-# agy-statusline.sh. Only a missing statusLine, or one already running an
-# installed copy (…/.claude/agy-statusline.sh), is set; any other command is
-# left alone, the repo's own agy/agy-statusline.sh included. The file is
-# rewritten through a
-# temp copy that keeps its mode, and left as it was if jq cannot parse it
-# (agy refuses to load a broken settings.json).
+# Update the shared status line and preserve custom commands. The marker
+# records the last command managed by sync so a checkout move can be repaired.
 AGY_DIR="$HOME/.gemini/antigravity-cli"
+AGY_MARKER="$AGY_DIR/claude-shared-statusline-command"
+previous_cmd=""
+if [ -f "$AGY_MARKER" ]; then
+  previous_cmd=$(cat "$AGY_MARKER" 2>/dev/null) || previous_cmd=""
+fi
+
+record_command() {
+  local marker_tmp
+  [ "$AGY_CMD" != "$previous_cmd" ] || return 0
+  if [ ! -d "$AGY_MARKER" ] && marker_tmp=$(mktemp "$AGY_MARKER.XXXXXX"); then
+    if printf '%s\n' "$AGY_CMD" > "$marker_tmp" && mv -f "$marker_tmp" "$AGY_MARKER"; then
+      return 0
+    fi
+    rm -f "$marker_tmp"
+  fi
+  log "warning: could not record the Antigravity status line for future syncs"
+}
+
 case "$1" in
   *[!a-zA-Z0-9_./-]*)
     # Antigravity runs the command through sh -c.
@@ -30,16 +43,16 @@ if [ -d "$AGY_DIR" ]; then
     case "$AGY_SETTINGS" in /*) ;; *) AGY_SETTINGS="$d/$AGY_SETTINGS" ;; esac
     agy_hops=$(( agy_hops + 1 ))
   done
-  # ours: this command, or the same script deployed under another ~/.claude.
+  # Recognize the recorded command and legacy ~/.claude deployments.
   # agy keeps "/statusline off" as "enabled": false beside the command; every
   # key other than type and command is carried over untouched.
   agy_state=new
   if [ -h "$AGY_SETTINGS" ]; then
     agy_state=loop
   elif [ -e "$AGY_SETTINGS" ]; then
-    agy_state="$(jq -r --arg cmd "$AGY_CMD" '
+    agy_state="$(jq -r --arg cmd "$AGY_CMD" --arg previous "$previous_cmd" '
         if (.statusLine | type) != "object" or (.statusLine.command // "") == "" then "set"
-        elif .statusLine.command == $cmd or (.statusLine.command | test("(^|/)\\.claude/agy-statusline\\.sh\u0027?$"))
+        elif .statusLine.command == $cmd or .statusLine.command == $previous or (.statusLine.command | test("(^|/)\\.claude/agy-statusline\\.sh\u0027?$"))
         then (if .statusLine.command == $cmd and .statusLine.type == "command" then "ok" else "set" end)
         else "other" end' "$AGY_SETTINGS" 2>/dev/null)" || agy_state=""
   fi
@@ -56,7 +69,7 @@ if [ -d "$AGY_DIR" ]; then
             | jq --arg cmd "$AGY_CMD" '.statusLine = ((if (.statusLine | type) == "object" then .statusLine else {} end)
                                                     + {type: "command", command: $cmd})' > "$agy_tmp" \
          && { if [ "$agy_state" = new ]; then ln "$agy_tmp" "${AGY_SETTINGS%/*}/"; else mv "$agy_tmp" "$AGY_SETTINGS"; fi; }; then
-        :
+        record_command
       else
         log "warning: could not write $AGY_SETTINGS; agy's status line was not set"
       fi
@@ -65,7 +78,7 @@ if [ -d "$AGY_DIR" ]; then
         rmdir "$agy_staging"
       fi
       ;;
-    ok)    log "agy's status line already runs agy-statusline.sh" ;;
+    ok)    record_command; log "agy's status line already runs agy-statusline.sh" ;;
     other) log "skip agy: its settings.json runs another status line command; left as it is" ;;
     loop)  log "warning: could not resolve $AGY_DIR/settings.json (a symlink loop); agy's status line was not set" ;;
     *)     log "warning: could not parse $AGY_SETTINGS; agy's status line was not set" ;;

@@ -31,7 +31,7 @@ deploys the status line scripts and merges the shared `settings.json` keys
 (local-only keys are preserved; the prior `settings.json` is backed up first):
 
 ```bash
-"$REPO/sync.sh" --pull
+"$REPO/sync.sh" --pull --client claude
 ```
 
 Then tell the user to restart Claude Code (or open a new session) for the
@@ -73,7 +73,7 @@ If `~/.claude/claude-shared-repo` does not exist yet, the repo was just cloned
 and never synced. Run the installer once (no `--pull` needed):
 
 ```bash
-"$REPO/sync.sh"
+"$REPO/sync.sh" --client claude
 ```
 
 This deploys everything and symlinks this skill into `~/.claude/skills/` so

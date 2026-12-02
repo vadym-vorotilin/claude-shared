@@ -1,14 +1,20 @@
 ---
 name: progress
-description: Give a short, timestamped progress update — count, estimated percentage and ETA in one header line — then keep working. Load this skill to get a fresh timestamp before reporting. Use when the user asks "progress?", "ETA?", "progress, ETA?", "how far along?", "how long left?", or "/progress" — typically mid-task, while work is still running.
+description: Give a short, timestamped progress update — count, estimated percentage and ETA in one header line — then keep working. Load this skill and get a fresh timestamp rather than answering from memory. Use when the user asks "progress?", "ETA?", "progress, ETA?", "how far along?", "how long left?", or "/progress" — typically mid-task, while work is still running.
 ---
 
 # progress — a glance, not a report
 
 For a full account of a long session, use `short-brief` instead.
 
-Get the current local time from the client's clock tool or run
-`date '+%Y-%m-%d %H:%M %Z'` in a shell. Use the timestamp from this turn.
+**Timestamp** (rendered on load by Claude Code):
+
+> !`date '+%Y-%m-%d %H:%M %Z'`
+
+Use the rendered timestamp if this skill loaded in the current turn. If the
+line is literal or the timestamp is stale, use the client's clock tool or
+run `date '+%Y-%m-%d %H:%M %Z'` in a shell. **Never write a timestamp without
+a clock reading from the current turn.**
 
 **Shape** — nothing before it; omit any bullet with nothing to say (never
 "Blocked: nothing"). **Every bullet under ~8 words, done and idle forms
