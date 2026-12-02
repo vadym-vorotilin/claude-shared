@@ -7,23 +7,16 @@ description: Run a research spike or investigation — split it into legs (code 
 
 A research request usually needs several kinds of work at once: locate code,
 read sources on the web, measure something, and then judge. Those kinds need
-very different models. A subagent dispatched without `model` and `effort`
-**inherits the session's**, unless its agent definition or a configured default
-subagent model says otherwise — so a session running on the top tier at high
-effort silently runs three read-only code surveys on the top tier at high
-effort. Stopping and relaunching them costs the minutes already spent, and the
-user should not have to point it out.
-
-**Core rule: every dispatch names its model and its effort, from the `/agency`
-row its leg kind maps to (table below), before it goes out.** Read
-`../agency/matrix.md` before the first dispatch; it holds the tiers, the rows
-and the escalation rule.
+different model and effort settings. **Choose the `agency` row for each
+leg before dispatch** using the table below. Use the session's controls to
+apply those settings and identify defaults you cannot override.
 
 ## What this assumes
 
-- **Claude Code** with the Agent tool's `model` and `effort` settings, and the
-  `Explore` and `general-purpose` agent types. Elsewhere, map "cheap / mid /
-  top tier" onto whatever models the harness offers.
+- Read [agency's harness guide](../agency/harnesses.md) along with its matrix
+  before dispatching. Use the session's native tools and permissions. Without
+  delegation, run evidence-gathering legs serially. For an independent
+  adversarial check, use a separate reviewer session or report it pending.
 - **Web search** for web legs. Without it, say so and drop those legs; never
   answer them from memory.
 - A **compute host** for heavy runs is optional. Use one only when the user's or
@@ -61,9 +54,9 @@ for it.
 List the legs, then write the **dispatch plan** — one line each — in the
 reply before dispatching:
 
-    leg — agent type — model / effort — why
+    leg — agent type — model / effort — matrix row — why
 
-| Leg kind | Agent type | `/agency` row |
+| Leg kind | Claude agent type or equivalent role | `/agency` row |
 |---|---|---|
 | Locate: where is X, what calls Y, map a directory | `Explore` | Locate |
 | Explain: how a subsystem works, its constraints and invariants | `Explore` | Explain a subsystem |
@@ -76,10 +69,14 @@ reply before dispatching:
 
 - **A spec already exists?** Then it is an implementation approach, not
   research: its row is "An approach later work builds on".
-- **Locating and summarising are not judgment.** They go cheap even when the
-  topic is hard; the hard part is yours, in step 5.
+- Use **Locate** to find paths or callers and **Read and extract** to
+  summarize supplied material. These legs stay cheap even when the topic
+  is hard. Use the **Web research** rows to find and summarize web sources,
+  and **Explain a subsystem** to trace behavior across defaults, overrides,
+  or tests. Keep synthesis, judgment, and the recommendation in the main
+  session, with the independent adversarial check in step 5.
 - **The session's own effort is not a default for legs.** A session at xhigh
-  for its synthesis still dispatches its surveys at low.
+  for its synthesis still uses the cheap tier for locating and extraction.
 - **Escalate one leg, not the set** (`../agency/matrix.md` → "Escalation").
 - Legs that would read the same files are one leg. Independent legs go out in
   one message, in the background.
@@ -98,8 +95,8 @@ directory there, in the background. Copying data to it is part of the plan:
 start the copy early, and never copy secrets, keys or tokens to it.
 
 While legs run, do the work only you can: measurement setup, the log, reading
-the reports that are already back. Waiting long on a leg: see
-`../cache-warmth/SKILL.md`.
+the reports that are already back. Use native wait and status tools. In Claude Code, see
+`../cache-warmth/SKILL.md` for long waits.
 
 ## 5. Synthesise — yourself
 
@@ -110,8 +107,10 @@ the reports that are already back. Waiting long on a leg: see
   measured and which are estimated.
 - **Reach the limits.** When the question is "how far can this go", find where
   it breaks and why, not just whether the target fits.
-- For a recommendation that later work will build on, dispatch the adversarial
-  check (table) with the evidence, not your conclusion.
+- For a recommendation that later work will build on, give an independent
+  reviewer the decision question and evidence without your proposed
+  conclusion. Use the matrix's high-effort adversarial check. If no
+  independent reviewer can run with that setting, report the check pending.
 
 ## 6. Report
 
@@ -130,16 +129,16 @@ In the log, and a short version in the reply:
 > Question: can the `ledgerd` export job handle 50× today's file size?
 > Decision: rewrite the exporter now, or after the next release.
 >
->     survey exporter + callers — Explore — haiku / low — locate only
->     read storage layer limits — Explore — sonnet / medium — explain constraints
->     web: streaming parquet writers — general-purpose — sonnet / medium — summarise sources
->     bench current exporter at 1×/10×/50× — general-purpose — sonnet / medium — on the build host
+>     survey exporter + callers — Explore — haiku / low — Locate — find callers
+>     read storage layer limits — Explore — sonnet / medium — Explain a subsystem — trace constraints
+>     web: streaming parquet writers — general-purpose — sonnet / medium — Web research — compare sources
+>     bench current exporter at 1×/10×/50× — general-purpose — sonnet / medium — Benchmark, prototype — run on the build host
 >     synthesis — me
 
 ## Red flags — stop
 
-- A dispatch with no `model` or no `effort` — it falls back to the session's
-- A top-tier or high-effort leg whose job is to locate or summarise
+- Omitting a model or effort setting the dispatch tool supports
+- A locating or extraction leg above its row or harness mapping without a reason
 - Relaunching every leg because one came back weak
 - A heavy benchmark on the user's laptop when a compute host is named
 - A recommendation resting on a cheap leg's claim nobody opened

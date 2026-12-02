@@ -39,9 +39,11 @@ loop on this PR. If the user did not, ask before the first post.
    say so. For a delta round, check the last reviewed sha is still an ancestor (`git merge-base --is-ancestor <old> <head>`). If it isn't (a
    force-push), or git can't find the sha, review the whole PR again.
 2. Dispatch a fresh **reviewer** agent with `reviewer-brief.md` filled in.
-   Use the client's native reviewer controls, with high effort for changes
-   that affect safety, data integrity, or a merge gate. In Claude Code, use
-   the “Review that gates a merge” row in `../agency/matrix.md` when available.
+   Set high effort explicitly for changes that affect safety, data
+   integrity, or a merge gate. When available, use the “Review that gates
+   a merge” row in `../agency/matrix.md` and the client controls in
+   `../agency/harnesses.md`. If native dispatch cannot set required effort,
+   use a separately configured reviewer session or report the review pending.
    If a finding is uncertain, send that specific question to an independent
    reviewer. If the client cannot dispatch a reviewer, use a separate
    reviewer session opened by the owner and wait for its findings.
