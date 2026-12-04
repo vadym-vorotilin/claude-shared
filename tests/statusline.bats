@@ -156,6 +156,38 @@ effort_line() {
   refute_contains "$out" "("
 }
 
+@test "shows the context in tokens beside its share, from the last call's input" {
+  json="$(jq -n --arg c /tmp --arg m M '{cwd:$c, model:{display_name:$m}, context_window:{used_percentage:50,
+    context_window_size:400000, current_usage:{input_tokens:5, cache_creation_input_tokens:995,
+    cache_read_input_tokens:199000, output_tokens:700}}}')"
+  out="$(printf '%s' "$json" | bash "$REPO/claude/statusline-command.sh")"
+  assert_contains "$out" $'\033[33mctx: 50% \033[38;5;222m200k'
+}
+
+@test "works the tokens out from the share and the window without a usage block" {
+  json="$(jq -n --arg c /tmp --arg m M '{cwd:$c, model:{display_name:$m}, context_window:{used_percentage:25, context_window_size:1000000}}')"
+  out="$(printf '%s' "$json" | bash "$REPO/claude/statusline-command.sh")"
+  assert_contains "$out" $'ctx: 25% \033[38;5;222m250k'
+}
+
+@test "fmt_tokens writes every count in at most four cells" {
+  . "$REPO/claude/statusline-lib.sh"
+  for pair in 0:0 999:999 1000:1k 999499:999k 999500:1.0M 1000000:1.0M \
+              9949999:9.9M 9950000:10M 999499999:999M 007:7; do
+    assert_equal "$(fmt_tokens "${pair%%:*}")" "${pair#*:}"
+  done
+  for bad in 999500000 1234567890123 1e20 -5 12.5 ''; do
+    assert_equal "$(fmt_tokens "$bad")" ""
+  done
+}
+
+@test "leaves the token count out, with no stray space, for a reading it cannot write" {
+  json="$(jq -n --arg c /tmp --arg m M '{cwd:$c, model:{display_name:$m}, context_window:{used_percentage:50, context_window_size:1e20}}')"
+  out="$(printf '%s' "$json" | bash "$REPO/claude/statusline-command.sh" 2>"$TEST_TMP/err")"
+  assert_contains "$out" $'ctx: 50%\033[0m'
+  assert_equal "$(cat "$TEST_TMP/err")" ""
+}
+
 @test "omits ctx/5h segments when those fields are absent" {
   json="$(jq -n --arg c /tmp --arg m M '{cwd:$c, model:{display_name:$m}}')"
   out="$(statusline "$json")"

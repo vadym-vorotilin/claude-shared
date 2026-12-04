@@ -135,6 +135,17 @@ pct_of() { # jq path -> the percentage at it, formatted, or nothing
       end"
 }
 used=$(pct_of '.context_window.used_percentage')
+# The same reading in tokens: a percentage is only as clear as the window under
+# it, and that changes with the model. The last call's input when the harness
+# sends it, else the percentage of the window it names.
+ctx_tokens=$(echo "$input" | jq -r '
+  .context_window // {} |
+  if (.current_usage | type) == "object" then
+    (.current_usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0)
+                    + (.cache_read_input_tokens // 0))
+  elif (.used_percentage | type) == "number" and (.context_window_size | type) == "number" then
+    .used_percentage * .context_window_size / 100
+  else empty end | numbers | floor | if . < 0 then 0 else . end' 2>/dev/null)
 
 # Quota windows: 5-hour and 7-day share a shape (same float-rounding caveat).
 five_pct=$(pct_of '.rate_limits.five_hour.used_percentage')
@@ -268,7 +279,10 @@ if [ -n "$effort" ]; then
   printf "%s%s%s" "$SEP" "$(effort_seg "$effort")" "$RESET"
 fi
 if [ -n "$used" ]; then
-  printf "%sctx: %s%%%s" "${SEP}${YELLOW}" "$used" "$RESET"
+  printf "%sctx: %s%%" "${SEP}${YELLOW}" "$used"
+  ctx_txt=$(fmt_tokens "$ctx_tokens")
+  [ -z "$ctx_txt" ] || printf " %s%s" "$CTX_TOKENS" "$ctx_txt"
+  printf "%s" "$RESET"
 fi
 if [ -n "$main_ttl_pct" ]; then
   printf "%s%sTTL: %s%%" "$SEP" "$(ttl_color "$main_ttl_pct")" "$main_ttl_pct"
