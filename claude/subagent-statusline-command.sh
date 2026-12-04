@@ -205,7 +205,7 @@ while [ "$i" -lt "$n" ]; do
   if [ -n "$done_mark" ]; then
     c_name=$GRAY; c_model=$GRAY; c_ctx=$GRAY; c_ttl=$GRAY
   else
-    c_name=$WHITE; c_model=$MAGENTA; c_ctx=$YELLOW
+    c_name=$WHITE; c_model=$MAGENTA; c_ctx=$CTX_TOKENS
     c_ttl=$WHITE; [ -n "${ttls[$i]}" ] && c_ttl=$(ttl_color "${ttls[$i]}")
   fi
 

@@ -74,8 +74,8 @@ at the top of this README:
 1. **Location** — the repo (cyan) and its branch with git state (green).
 2. **Session** — the model (magenta), effort level, context used (yellow) and
    the cache clock. Context reads as a share of the model's window with the
-   token count beside it, `ctx: 50% 200k`: the same share means a different
-   size on a different window. A field Claude Code sends nothing for drops out.
+   token count beside it in a paler gold, `ctx: 50% 200k`: the same share
+   means a different size on a different window. A field Claude Code sends nothing for drops out.
 3. **Quotas** — the 5-hour window (white) and the weekly one (gray), each with
    the time until it resets. The whole line is shown only when Claude Code
    sends rate-limit data.
@@ -354,7 +354,7 @@ without it the panel keeps its stock rows.
   windows, and a share of the wrong one reads as the wrong size. The task's own
   `tokenCount` also adds every output token the agent has written, so it
   overstates a long-running agent and stands in only before a transcript can be
-  read. Yellow, as on the session line.
+  read. Pale gold, as the token count on the session line.
 - **Cache TTL** — read, like the context, from the agent's transcript, which
   sits at `<session-id>/subagents/agent-<id>.jsonl` beside the session's; an
   agent's task id is its agent id.

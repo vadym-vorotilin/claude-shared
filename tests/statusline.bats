@@ -161,13 +161,13 @@ effort_line() {
     context_window_size:400000, current_usage:{input_tokens:5, cache_creation_input_tokens:995,
     cache_read_input_tokens:199000, output_tokens:700}}}')"
   out="$(printf '%s' "$json" | bash "$REPO/claude/statusline-command.sh")"
-  assert_contains "$out" "ctx: 50% 200k"
+  assert_contains "$out" $'\033[33mctx: 50% \033[38;5;222m200k'
 }
 
 @test "works the tokens out from the share and the window without a usage block" {
   json="$(jq -n --arg c /tmp --arg m M '{cwd:$c, model:{display_name:$m}, context_window:{used_percentage:25, context_window_size:1000000}}')"
   out="$(printf '%s' "$json" | bash "$REPO/claude/statusline-command.sh")"
-  assert_contains "$out" "ctx: 25% 250k"
+  assert_contains "$out" $'ctx: 25% \033[38;5;222m250k'
 }
 
 @test "omits ctx/5h segments when those fields are absent" {

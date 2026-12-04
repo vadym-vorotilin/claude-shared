@@ -10,6 +10,10 @@ YELLOW=$'\033[33m'
 RED=$'\033[31m'
 WHITE=$'\033[37m'
 GRAY=$'\033[90m'
+# The context in tokens: a paler gold than the yellow share beside it, so the
+# two read as one field yet stay apart. A fixed 256-color code, clear of the
+# dark yellow of the high effort level.
+CTX_TOKENS=$'\033[38;5;222m'
 RESET=$'\033[0m'
 
 # "now" is overridable via STATUSLINE_NOW so every clock reading is

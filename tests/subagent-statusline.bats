@@ -137,11 +137,11 @@ plain_row() { plain "$(row "$1" "$2")"; }
   assert_contains "$(plain_row "$out" 1)" "| h ▅ |    — |    — |"
 }
 
-@test "colors context yellow and the TTL white, turning red near expiry" {
+@test "colors context pale gold and the TTL white, turning red near expiry" {
   make_subagent "$TP" a1 Explore claude-opus-5-5 220000
   fresh="$(row "$(panel 120 '{}')" 1)"
   stale="$(row "$(STATUSLINE_NOW=$(( FIXTURE_TURN + 240 )) panel 120 '{}')" 1)"
-  assert_contains "$fresh" $'\033[33m220k'
+  assert_contains "$fresh" $'\033[38;5;222m220k'
   assert_contains "$fresh" $'\033[37m10%'
   assert_contains "$stale" $'\033[31m80%'
 }
