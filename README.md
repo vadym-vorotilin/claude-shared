@@ -73,7 +73,9 @@ at the top of this README:
 
 1. **Location** — the repo (cyan) and its branch with git state (green).
 2. **Session** — the model (magenta), effort level, context used (yellow) and
-   the cache clock. A field Claude Code sends nothing for drops out.
+   the cache clock. Context reads as a share of the model's window with the
+   token count beside it, `ctx: 50% 200k`: the same share means a different
+   size on a different window. A field Claude Code sends nothing for drops out.
 3. **Quotas** — the 5-hour window (white) and the weekly one (gray), each with
    the time until it resets. The whole line is shown only when Claude Code
    sends rate-limit data.
@@ -347,18 +349,19 @@ without it the panel keeps its stock rows.
   every other agent runs at the session's, so the panel falls back to the one
   the session line recorded (see **Effort** above). The column drops out when
   no agent has an effort either way.
-- **Context** — every input token of the agent's last turn, over the window
-  the harness sends for its model. The task's own `tokenCount` also adds every
-  output token the agent has written, so it overstates a long-running agent and
-  stands in only before a transcript can be read. Yellow, as on the session
-  line.
+- **Context** — every input token of the agent's last turn, in tokens
+  (`88k`, `1.0M`) rather than as a share: agents run on models with different
+  windows, and a share of the wrong one reads as the wrong size. The task's own
+  `tokenCount` also adds every output token the agent has written, so it
+  overstates a long-running agent and stands in only before a transcript can be
+  read. Yellow, as on the session line.
 - **Cache TTL** — read, like the context, from the agent's transcript, which
   sits at `<session-id>/subagents/agent-<id>.jsonl` beside the session's; an
   agent's task id is its agent id.
 - **Details** — the live progress label, falling back to the spawn
   description; cut to the width that is left.
 
-Before an agent's first turn, context and TTL read `—` rather than 0%. A
+Before an agent's first turn, context and TTL read `—` rather than 0. A
 finished row turns gray behind a ✓ or ✗; its TTL keeps counting, since a
 follow-up message lands on a warm cache only while it lasts.
 
@@ -368,9 +371,9 @@ effort letter goes and its bar stays, then the agent name is cut:
 ![The same panel at 46 columns: the details column has dropped out](docs/statusline/panel-narrow.svg)
 
 The width budget is `columns` minus the six cells the panel keeps for its own
-pointer, status circle and right padding. The two percentages keep a fixed
-four cells, room for `100%`, so a TTL running out never shifts the columns
-after it.
+pointer, status circle and right padding. The token count and the TTL keep a
+fixed four cells, room for `999k` or `1.0M` and for `100%`, so a TTL running
+out never shifts the columns after it.
 
 ### Regenerating the renders
 
@@ -706,8 +709,8 @@ eligible issue). Commit the written file in the target repo.
 
 | File | Deploys to | Contents |
 |------|-----------|----------|
-| `claude/statusline-command.sh` | `~/.claude/statusline-command.sh` | Colored status line, three lines: `repo:worktree/subdir \| branch ⇡⇣+!?` · `model \| effort \| ctx% \| cache TTL` · `5h% \| 1w%`, then one progress line while there is something to show: `pct% ~Nm · job pct% +N · ✓N ✗N ■N` |
-| `claude/subagent-statusline-command.sh` | `~/.claude/subagent-statusline-command.sh` | One row per live subagent in the agent panel: `agent \| model \| effort \| ctx% \| cache TTL \| details` |
+| `claude/statusline-command.sh` | `~/.claude/statusline-command.sh` | Colored status line, three lines: `repo:worktree/subdir \| branch ⇡⇣+!?` · `model \| effort \| ctx% tokens \| cache TTL` · `5h% \| 1w%`, then one progress line while there is something to show: `pct% ~Nm · job pct% +N · ✓N ✗N ■N` |
+| `claude/subagent-statusline-command.sh` | `~/.claude/subagent-statusline-command.sh` | One row per live subagent in the agent panel: `agent \| model \| effort \| ctx tokens \| cache TTL \| details` |
 | `claude/statusline-lib.sh` | `~/.claude/statusline-lib.sh` | Colors, clock, cache-TTL and progress helpers both scripts source |
 | `claude/statusline-progress.sh` | `~/.claude/statusline-progress.sh` | Writes what the status line's progress line shows: an estimate, or a long command's real progress |
 | `claude/statusline-progress-hook.sh` | `~/.claude/statusline-progress-hook.sh`, plus a PostToolUse entry in `settings.json` | Shows each background Bash command's progress, read from Claude Code's own output file |

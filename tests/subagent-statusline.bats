@@ -48,7 +48,7 @@ plain_row() { plain "$(row "$1" "$2")"; }
 @test "lays a row out like the session line: agent, model, effort, context, TTL, details" {
   make_subagent "$TP" a1 Explore claude-opus-5-5 220000
   out="$(panel 120 '{"label":"Finding where the TTL is computed"}')"
-  assert_equal "$(plain_row "$out" 1)" "Explore | O 5.5 | h ▅ |  22% |  10% | Finding where the TTL is computed"
+  assert_equal "$(plain_row "$out" 1)" "Explore | O 5.5 | h ▅ | 220k |  10% | Finding where the TTL is computed"
 }
 
 @test "prints nothing when the panel has no rows" {
@@ -110,28 +110,25 @@ plain_row() { plain "$(row "$1" "$2")"; }
 }
 
 # The task's tokenCount adds every output token the agent ever wrote, so the
-# transcript's last turn is the reading; the window is the harness's.
-@test "measures context off the last turn against the harness's window" {
+# transcript's last turn is the reading.
+@test "measures context off the last turn, in tokens" {
   make_subagent "$TP" a1 Explore claude-opus-5-5 220000
   out="$(panel 120 '{"tokenCount":300000,"contextWindowSize":1000000}')"
-  assert_contains "$(plain_row "$out" 1)" "|  22% |"
+  assert_contains "$(plain_row "$out" 1)" "| 220k |"
 }
 
 @test "falls back to the task's token count before a transcript exists" {
   out="$(panel 120 '{"tokenCount":50000,"contextWindowSize":200000}')"
-  assert_contains "$(plain_row "$out" 1)" "|  25% |"
+  assert_contains "$(plain_row "$out" 1)" "|  50k |"
 }
 
-@test "guesses the window from the reading when the harness sends none" {
-  make_subagent "$TP" a1 Explore claude-opus-5-5 300000
-  out="$(panel 120 '{"contextWindowSize":null}')"
-  assert_contains "$(plain_row "$out" 1)" "|  30% |"
-}
-
-@test "never renders a context percentage past 100" {
-  make_subagent "$TP" a1 Explore claude-opus-5-5 260000
-  out="$(panel 120 '{"contextWindowSize":200000}')"
-  assert_contains "$(plain_row "$out" 1)" "| 100% |"
+@test "writes the token count in at most four cells" {
+  make_subagent "$TP" a1 Explore claude-opus-5-5 1000000
+  out="$(panel 120 '{}')"
+  assert_contains "$(plain_row "$out" 1)" "| 1.0M |"
+  make_subagent "$TP" a1 Explore claude-opus-5-5 999
+  out="$(panel 120 '{}')"
+  assert_contains "$(plain_row "$out" 1)" "|  999 |"
 }
 
 @test "shows a dash, not 0%, before an agent's first turn" {
@@ -144,7 +141,7 @@ plain_row() { plain "$(row "$1" "$2")"; }
   make_subagent "$TP" a1 Explore claude-opus-5-5 220000
   fresh="$(row "$(panel 120 '{}')" 1)"
   stale="$(row "$(STATUSLINE_NOW=$(( FIXTURE_TURN + 240 )) panel 120 '{}')" 1)"
-  assert_contains "$fresh" $'\033[33m22%'
+  assert_contains "$fresh" $'\033[33m220k'
   assert_contains "$fresh" $'\033[37m10%'
   assert_contains "$stale" $'\033[31m80%'
 }
@@ -165,7 +162,7 @@ plain_row() { plain "$(row "$1" "$2")"; }
   make_subagent "$TP" a1 Explore claude-opus-5-5 220000
   out="$(panel_json 120 '{}' | jq '.session_id = "s1" | del(.transcript_path)' \
     | bash "$REPO/claude/subagent-statusline-command.sh")"
-  assert_contains "$(plain_row "$out" 1)" "|  22% |  10% |"
+  assert_contains "$(plain_row "$out" 1)" "| 220k |  10% |"
 }
 
 # ---- names -----------------------------------------------------------------
@@ -193,7 +190,7 @@ plain_row() { plain "$(row "$1" "$2")"; }
 @test "keeps details on a 60-column panel" {
   make_subagent "$TP" a1 Explore claude-opus-5-5 220000
   out="$(panel 60 '{"agentType":"general-purpose","label":"Ping localhost"}' '{"agentType":"general-purpose"}')"
-  assert_contains "$(plain_row "$out" 1)" "general#1 | O 5.5 | h ▅ |  22% |  10% | Ping l"
+  assert_contains "$(plain_row "$out" 1)" "general#1 | O 5.5 | h ▅ | 220k |  10% | Ping localhost"
 }
 
 @test "drops a plugin prefix from the agent type" {

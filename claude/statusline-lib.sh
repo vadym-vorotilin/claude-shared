@@ -82,6 +82,20 @@ fmt_dur() { # seconds -> string
   fi
 }
 
+# Compact token count, at most four cells: "850", "42k", "220k", "1.0M". A
+# percentage alone says nothing once windows differ in size, so the context
+# readings carry this beside it.
+fmt_tokens() { # tokens -> string
+  local t="$1"
+  if [ "$t" -lt 1000 ]; then
+    printf '%s' "$t"
+  elif [ "$t" -lt 999500 ]; then
+    printf '%sk' $(( (t + 500) / 1000 ))
+  else
+    printf '%s.%sM' $(( (t + 50000) / 1000000 )) $(( (t + 50000) % 1000000 / 100000 ))
+  fi
+}
+
 # How long this transcript's cache lives. Every turn reports which bucket it
 # wrote — ephemeral_5m for a subagent, ephemeral_1h for a main session — so
 # read that rather than assume it, and the reading survives the harness

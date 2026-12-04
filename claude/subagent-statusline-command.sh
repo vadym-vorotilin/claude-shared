@@ -2,9 +2,9 @@
 # Claude Code per-subagent status line — one row per agent in the panel below
 # the prompt, in the session line's columns and colors:
 #
-#   Explore#1 | O 5.5 | h ▅ |  22% |  10% | Finding where the TTL is computed
+#   Explore#1 | O 5.5 | h ▅ |  88k |  10% | Finding where the TTL is computed
 #
-# agent | model | effort | context | cache TTL | what it is doing.
+# agent | model | effort | context in tokens | cache TTL | what it is doing.
 #
 # The harness runs this once per refresh with every row as JSON on stdin —
 # {columns, tasks:[{id, name, agentType, status, model, effort,
@@ -101,14 +101,13 @@ rows=$(echo "$input" | jq -r '
       end)
   | .out[]
   | [.id, .disp, (.status // ""), (.model // ""), (.effort // ""),
-     ((.contextWindowSize // 0) | floor | tostring),
      ((.tokenCount // 0) | floor | tostring),
      ((.label // .description // "") | tostring | gsub("[\\n\\r\\t]+"; " "))]
   | map(tostring | gsub("\u001f"; " ")) | join("\u001f")' 2>/dev/null)
 [ -n "$rows" ] || exit 0
 
 n=0
-while IFS=$'\x1f' read -r id disp status model effort window tokcount details; do
+while IFS=$'\x1f' read -r id disp status model effort tokcount details; do
   [ -n "$id" ] || continue
   f=""
   [ -n "$agents_dir" ] && [ -f "$agents_dir/agent-$id.jsonl" ] && f="$agents_dir/agent-$id.jsonl"
@@ -132,20 +131,10 @@ EOF
   case "$tokens" in ''|0|*[!0-9]*) tokens="" ;; esac
   if [ -z "$tokens" ] && [ "${tokcount:-0}" -gt 0 ] 2>/dev/null; then tokens="$tokcount"; fi
 
-  # The harness sends the window for the agent's model. Without one, a [1m] id
-  # names it, and a turn past 200k proves the larger one.
-  case "$window" in ''|0|*[!0-9]*) window="" ;; esac
-  if [ -z "$window" ]; then
-    case "$model" in
-      *'[1m]'*) window=1000000 ;;
-      *) if [ "${tokens:-0}" -gt 200000 ]; then window=1000000; else window=200000; fi ;;
-    esac
-  fi
-  ctx=""
-  if [ -n "$tokens" ]; then
-    ctx=$(( (tokens * 100 + window / 2) / window ))
-    [ "$ctx" -le 100 ] || ctx=100
-  fi
+  # Tokens, not a share of the window: windows differ by model, and a share
+  # of the wrong one reads as the wrong size.
+  size=""
+  [ -z "$tokens" ] || size=$(fmt_tokens "$tokens")
 
   # Five minutes after an agent's last turn, the context it assembled has to be
   # paid for again — so each row carries how much of that TTL has gone.
@@ -160,7 +149,7 @@ EOF
 
   ids[$n]="$id"; names[$n]="$disp"; states[$n]="$status"
   models[$n]=$(model_label "$model"); efforts[$n]="$effort"
-  ctxs[$n]="$ctx"; ttls[$n]="$ttl"; dets[$n]="$details"
+  ctxs[$n]="$size"; ttls[$n]="$ttl"; dets[$n]="$details"
   n=$(( n + 1 ))
 done <<EOF
 $rows
@@ -169,9 +158,9 @@ EOF
 
 # Column widths, shared by every row so the panel reads as a table. Labels are
 # ASCII, so a byte count is a cell count.
-# The two percentages keep a fixed four cells, room for "100%": sized to their
-# widest value, every column after them would shift a cell the moment one TTL
-# ran out.
+# The token count and the TTL keep a fixed four cells, room for "999k" or "1.0M"
+# and for "100%": sized to their widest value, every column after them would
+# shift a cell the moment one TTL ran out.
 name_w=0; model_w=0; eff_w=0; ctx_w=4; ttl_w=4
 i=0
 while [ "$i" -lt "$n" ]; do
@@ -236,10 +225,11 @@ while [ "$i" -lt "$n" ]; do
     row="${row}${SEP}${e}${RESET}$(repeat $(( eff_w - vis )) ' ')"
   fi
 
-  # Numbers right-aligned; an agent with no turn yet reads "—", never 0%.
-  for cell in "${c_ctx}|${ctx_w}|${ctxs[$i]}" "${c_ttl}|${ttl_w}|${ttls[$i]}"; do
-    color=${cell%%|*}; rest=${cell#*|}; width=${rest%%|*}; val=${rest#*|}
-    if [ -n "$val" ]; then txt="${val}%"; vis=${#txt}; else txt="—"; vis=1; fi
+  # Numbers right-aligned; an agent with no turn yet reads "—", never 0.
+  for cell in "${c_ctx}||${ctx_w}|${ctxs[$i]}" "${c_ttl}|%|${ttl_w}|${ttls[$i]}"; do
+    color=${cell%%|*}; rest=${cell#*|}; unit=${rest%%|*}; rest=${rest#*|}
+    width=${rest%%|*}; val=${rest#*|}
+    if [ -n "$val" ]; then txt="${val}${unit}"; vis=${#txt}; else txt="—"; vis=1; fi
     row="${row}${SEP}$(repeat $(( width - vis )) ' ')${color}${txt}${RESET}"
   done
 

@@ -94,7 +94,7 @@ session_json() { # cwd effort ctx% transcript [5h% 5h-reset-in 1w% 1w-reset-in]
         --arg f "${5:-}" --arg fr "${6:-}" --arg w "${7:-}" --arg wr "${8:-}" \
         --argjson now "$STATUSLINE_NOW" '
     {session_id:"demo-session", cwd:$c, transcript_path:$tp,
-     model:{display_name:"Opus 5.5"}, context_window:{used_percentage:$u}}
+     model:{display_name:"Opus 5.5"}, context_window:{used_percentage:$u, context_window_size:400000}}
     + (if $e == "" then {} else {effort:{level:$e}} end)
     + (if $f == "" then {} else {rate_limits:{
          five_hour:{used_percentage:($f|tonumber), resets_at:($now + ($fr|tonumber))},
