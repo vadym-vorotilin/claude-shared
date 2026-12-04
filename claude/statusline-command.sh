@@ -280,7 +280,8 @@ if [ -n "$effort" ]; then
 fi
 if [ -n "$used" ]; then
   printf "%sctx: %s%%" "${SEP}${YELLOW}" "$used"
-  [ -z "$ctx_tokens" ] || printf " %s%s" "$CTX_TOKENS" "$(fmt_tokens "$ctx_tokens")"
+  ctx_txt=$(fmt_tokens "$ctx_tokens")
+  [ -z "$ctx_txt" ] || printf " %s%s" "$CTX_TOKENS" "$ctx_txt"
   printf "%s" "$RESET"
 fi
 if [ -n "$main_ttl_pct" ]; then

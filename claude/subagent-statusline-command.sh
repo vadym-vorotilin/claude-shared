@@ -134,7 +134,7 @@ EOF
   # Tokens, not a share of the window: windows differ by model, and a share
   # of the wrong one reads as the wrong size.
   size=""
-  [ -z "$tokens" ] || size=$(fmt_tokens "$tokens")
+  [ -z "$tokens" ] || size=$(fmt_tokens "$tokens")   # nothing reads "—"
 
   # Five minutes after an agent's last turn, the context it assembled has to be
   # paid for again — so each row carries how much of that TTL has gone.

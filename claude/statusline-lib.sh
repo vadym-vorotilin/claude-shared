@@ -86,17 +86,23 @@ fmt_dur() { # seconds -> string
   fi
 }
 
-# Compact token count, at most four cells: "850", "42k", "220k", "1.0M". A
-# percentage alone says nothing once windows differ in size, so the context
-# readings carry this beside it.
-fmt_tokens() { # tokens -> string
+# Compact token count, at most four cells: "850", "42k", "220k", "1.0M",
+# "12M". A percentage alone says nothing once windows differ in size, so the
+# context readings carry this beside it. Prints nothing for anything but plain
+# digits, or for a count past 999M, so a caller can test the result.
+fmt_tokens() { # tokens -> string, or nothing
   local t="$1"
+  case "$t" in ''|*[!0-9]*) return 0 ;; esac
+  [ "${#t}" -le 12 ] || return 0             # past any window; also no overflow
+  t=$(( 10#$t ))                             # a leading zero is not octal
   if [ "$t" -lt 1000 ]; then
     printf '%s' "$t"
   elif [ "$t" -lt 999500 ]; then
     printf '%sk' $(( (t + 500) / 1000 ))
-  else
+  elif [ "$t" -lt 9950000 ]; then
     printf '%s.%sM' $(( (t + 50000) / 1000000 )) $(( (t + 50000) % 1000000 / 100000 ))
+  elif [ "$t" -lt 999500000 ]; then
+    printf '%sM' $(( (t + 500000) / 1000000 ))
   fi
 }
 
