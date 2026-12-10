@@ -19,13 +19,53 @@ This skill leans on two others; read them at the start:
 
 ## What this assumes
 
-- **Claude Code**, with background Bash, the `Monitor` tool and, for helpers,
-  subagents that can be resumed with `SendMessage`.
-- **The `token-report` skill** for the budget figure. Without it, say in every
-  report that spend is unmeasured rather than estimating it.
+- **Claude Code** for the full timer, `Monitor`, `SendMessage`, `TaskStop`, and
+  `token-report` mechanics below. Under **Antigravity / Gemini CLI**, follow the
+  same goal/plan/authority, record, progress-stamp, park-per-item, and stop
+  rules (§1–§4, §7–§8), wait on native completion signals, record spend as
+  unmeasured when no meter is available, and enforce the command-shape rule
+  below.
+- **The `token-report` skill** for the budget figure (Claude Code transcripts).
+  Without it, say in every report that spend is unmeasured rather than
+  estimating it.
 - **`git`** for the record and the state checks. A non-git task works, but the
   stop sequence's commit steps then become "write to disk".
 - **An operator who reads a final message**, not a live dashboard.
+
+## Antigravity / Gemini CLI: no command chaining
+
+In Antigravity / Gemini CLI (and any client that matches approvals on a simple
+command prefix), **command chaining is unacceptable in an unattended run**:
+
+- **Never chain commands** with `&&`, `;`, `||`, pipes (`|`), or multi-line
+  shell scripts.
+- **Never use shell redirections** (`>`, `>>`, `<`, `2>&1`) — read and write files
+  with native file tools instead.
+- **Never disable prefix matching** with inline environment assignments
+  (`PATH=... cmd`, `VAR=... cmd`), shell variable expansions (`$VAR`, `${VAR}`),
+  command substitutions (`$(...)` or backticks), brace expansions (`{a,b}`), or
+  wrapper binaries (`env`, `timeout`, `xargs`, `eval`).
+- Any of those shapes disables prefix auto-approval and falls back to
+  exact-string prompting, repeatedly waking or blocking the operator and
+  breaking the unattended run.
+
+Instead:
+- Run **one simple, literal command per call**, invoking the target binary
+  directly (pass a literal binary path when needed rather than setting `PATH=`).
+- Keep prep, lint, test, build, deploy, and each `git` subcommand (`git add`,
+  `git commit`, `git tag`, `git push`) as separate calls. In §1, confirm any
+  pre-configured command allowlists before going dark — and never rely on a
+  blanket root-binary rule (such as allowing all of `git`) when subcommands
+  like `git push` or history rewrites stay reserved.
+- Where the client exposes a per-call sandbox bypass, elevate only the single
+  command that genuinely needs it (never a chain). Where the sandbox is
+  session-wide and blocks a step, park that item under §2.
+- Skip the Claude-Code-only piped `§5` budget snippet and `SCRATCH=...` `§6`
+  sweep snippet under Antigravity / Gemini CLI: record spend as unmeasured
+  (unless a single-command meter is configured) and use native task/subagent
+  completion signals instead.
+- Include this rule verbatim in every subagent brief dispatched under
+  Antigravity / Gemini CLI.
 
 ## 1. Before going dark: goal, plan, authority
 
@@ -242,6 +282,12 @@ In one turn, in this order:
 - Starting new work after the operator called the quota
 - A heartbeat still firing after the stop, or a record pushed without push
   authority
+- Chaining shell commands (`&&`, `;`, `||`, pipes), shell redirections
+  (`>`, `>>`, `<`, `2>&1`), multi-line scripts, inline env prefixes
+  (`PATH=... cmd`), variable/command/brace expansions (`$VAR`, `$(...)`,
+  `{a,b}`), or wrapper binaries (`env`, `timeout`, `xargs`, `eval`) under
+  Antigravity / Gemini CLI — this disables prefix auto-approval and stalls an
+  unattended run on repeated operator prompts
 
 ## Common rationalizations
 
@@ -252,3 +298,4 @@ In one turn, in this order:
 | "I stamped the progress, then dispatched the next helper" | Text before tool calls may never render, so a run can look silent while reporting. The stamp is the last thing in the turn. |
 | "The check-up timer is cheap insurance" | Per helper, on a fixed interval, it re-reads the whole context to learn "still alive" — and still finds a stall up to a full interval late. One silent sweep is cheaper and faster. |
 | "It's still queued, I'll nudge it to wait properly" | Nothing has started. A better nudge stalls it again — take the gate off the helper and own it. |
+| "Chaining `lint && test && build` saves a few turns" | Under Antigravity / Gemini CLI, chaining or inline `PATH=...` prefixes disables prefix auto-approval and re-prompts the operator on every single call. One simple, literal command per call is what keeps the run unattended. |
