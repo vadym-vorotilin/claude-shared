@@ -27,6 +27,32 @@ This skill leans on two others; read them at the start:
   stop sequence's commit steps then become "write to disk".
 - **An operator who reads a final message**, not a live dashboard.
 
+## Antigravity / Gemini CLI: no command chaining
+
+In Antigravity / Gemini CLI (and any client whose "Always allow" approval
+generalizes by prefix-matching a single binary and subcommand), **command
+chaining is unacceptable in an unattended run**:
+
+- **Never chain commands** with `&&`, `;`, `||`, pipes, or multi-line shell
+  scripts when running commands that require approval.
+- **Never disable prefix matching** with inline environment assignments
+  (`PATH=... cmd`, `VAR=... cmd`), shell variable expansions (`$VAR`, `${VAR}`),
+  command substitutions (`$(...)` or backticks), brace expansions (`{a,b}`), or
+  wrapper binaries (`env`, `timeout`, `xargs`, `eval`).
+- Any of those shapes forces the client to fall back to exact-string approval,
+  re-prompting the operator on every invocation and breaking the unattended run.
+
+Instead:
+- Run **one simple, literal command per call**, invoking the target binary
+  directly (pass a literal binary path when needed rather than setting `PATH=`).
+- Keep prep, lint, test, build, deploy, and each `git` subcommand (`git add`,
+  `git commit`, `git tag`, `git push`) as separate calls so one prefix approval
+  covers the rest of the run.
+- Elevate outside the sandbox only the single command that genuinely needs it;
+  never elevate a whole chain.
+- Include this rule in every subagent brief dispatched under Antigravity /
+  Gemini CLI.
+
 ## 1. Before going dark: goal, plan, authority
 
 Get all three **before** starting, in one message, and wait for the answer. If
@@ -242,6 +268,10 @@ In one turn, in this order:
 - Starting new work after the operator called the quota
 - A heartbeat still firing after the stop, or a record pushed without push
   authority
+- Chaining shell commands (`&&`, `;`, `||`, pipes), inline env prefixes
+  (`PATH=... cmd`), variable expansions (`$VAR`), or command substitutions
+  (`$(...)`) under Antigravity / Gemini CLI — this disables prefix
+  auto-approval and stalls an unattended run on repeated operator prompts
 
 ## Common rationalizations
 
@@ -252,3 +282,4 @@ In one turn, in this order:
 | "I stamped the progress, then dispatched the next helper" | Text before tool calls may never render, so a run can look silent while reporting. The stamp is the last thing in the turn. |
 | "The check-up timer is cheap insurance" | Per helper, on a fixed interval, it re-reads the whole context to learn "still alive" — and still finds a stall up to a full interval late. One silent sweep is cheaper and faster. |
 | "It's still queued, I'll nudge it to wait properly" | Nothing has started. A better nudge stalls it again — take the gate off the helper and own it. |
+| "Chaining `lint && test && build` saves a few turns" | Under Antigravity / Gemini CLI, chaining or inline `PATH=...` prefixes disables prefix auto-approval and re-prompts the operator on every single call. One simple, literal command per call is what keeps the run unattended. |
