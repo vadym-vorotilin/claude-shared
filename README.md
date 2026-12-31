@@ -476,7 +476,7 @@ executables or existing configuration directories. Use repeatable
 explicitly, including on a fresh machine. If no client is detectable, the
 default is the original Claude setup.
 
-Codex and Antigravity get the portable skills `agency`, `disk-cleanup`,
+Codex and Antigravity get the portable skills `agency`, `boast`, `disk-cleanup`,
 `grill-review`, `look`, `migrate-repo-agents`, `progress`, `research`,
 `review-pr`, `short-brief`, and `smart-compact`.
 Each link is checked individually so an existing skill remains in place and
@@ -628,6 +628,12 @@ Client settings are untouched. Restart the client and check its skill picker.
 
 ### Visual work
 
+- **`/boast`** — visually show off the coolest, most impressive real work in
+  the current project or session (1–3 focused exhibits: emergent behavior
+  replays, before/after visual diffs, live screenshots, or data-backed charts),
+  verified with `/look` and paired with an honest "Still rough" footer. If
+  nothing real clears the bar, it refuses to fabricate one and emits an Empty
+  Boast Alarm naming what is wrong and the fastest path to something visible.
 - **`/look`** — before visual work is reported done (a page, component, style,
   layout, chart or Artifact), open it in a real headless browser at desktop and
   390 px width, in dark too where the page supports it, run measured checks (overflow, overlap,

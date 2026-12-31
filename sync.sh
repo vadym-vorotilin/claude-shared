@@ -67,7 +67,7 @@ if [ "$claude" = 1 ]; then
 fi
 
 # List only skills that work with the native tools of both portable clients.
-portable_skills=(agency disk-cleanup grill-review look migrate-repo-agents progress research review-pr short-brief smart-compact)
+portable_skills=(agency boast disk-cleanup grill-review look migrate-repo-agents progress research review-pr short-brief smart-compact)
 sync_portable_skills() {
   local client=$1 skill failed=0
   for skill in "${portable_skills[@]}"; do

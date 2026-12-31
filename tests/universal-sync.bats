@@ -16,7 +16,7 @@ teardown() { common_teardown; }
   assert_symlink "$HOME/.agents/skills/migrate-repo-agents"
   assert_symlink "$HOME/.agents/skills/progress"
   assert_symlink "$HOME/.agents/skills/grill-review"
-  for skill in agency research smart-compact; do
+  for skill in agency boast research smart-compact; do
     assert_equal "$(readlink "$HOME/.agents/skills/$skill")" "$REPO/skills/$skill"
   done
   [ ! -e "$HOME/.agents/skills/cache-warmth" ]
@@ -28,7 +28,7 @@ teardown() { common_teardown; }
   run bash "$REPO/sync.sh" --client agy
   assert_equal "$status" 0
   assert_symlink "$HOME/.gemini/config/skills/short-brief"
-  for skill in agency research smart-compact; do
+  for skill in agency boast research smart-compact; do
     assert_equal "$(readlink "$HOME/.gemini/config/skills/$skill")" "$REPO/skills/$skill"
   done
   assert_executable "$(jq -r .statusLine.command "$HOME/.gemini/antigravity-cli/settings.json")"
