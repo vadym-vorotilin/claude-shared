@@ -44,22 +44,29 @@ asks for it.
 |---|---|---|---|
 | `cheap` | `flash_lite` | `gemini-4-hydrogen-low` | Locate, read and extract |
 | `mid` | `flash` | `gemini-4-hydrogen-{low,medium,high}` | Mechanical changes, routine implementation, research, approaches |
-| `top` | `pro` | `gemini-4-neon-{low,medium,high,xhigh}` | Load-bearing implementation, design, merge-gating review, scope, orchestration |
+| `top` | `Gemini Neon (Low\|Medium\|High\|XHigh)` | `gemini-4-neon-{low,medium,high,xhigh}` | Load-bearing implementation, design, merge-gating review, scope, orchestration. **Do not use the `pro` alias** — it resolves to Gemini Helium rather than Gemini Neon. |
 | `strongest` | *(separate session)* | `gemini-4-carbon-{medium,high}` | **Advisor only** — never implements, reviews, or orchestrates (`matrix.md` rule) |
 
 Set `Model` explicitly on `invoke_subagent` and give the worker its role
 and scope (`research` for read-only exploration, `self` for tasks that edit
-files or run commands). Do not route `strongest` (`gemini-4-carbon-*`) to
-approaches, implementation, reviews, or orchestration; if no separate
-session is available for an Advisor row, fall back to `pro` only as an
-explicit-effort-pending fallback under `A required control is unavailable`.
+files or run commands). For `top`-tier work, pass the explicit effort-suffixed
+`Gemini Neon (<Effort>)` value matching the matrix row — the `pro` alias
+resolves to Gemini Helium and must not be used for `top`-tier reviews, design,
+or load-bearing work. Do not route `strongest` (`gemini-4-carbon-*`) to
+approaches, implementation, reviews, or orchestration; if no separate session
+is available for an Advisor row, fall back to `Gemini Neon (High)` /
+`Gemini Neon (XHigh)` only as a tier-pending fallback under
+`A required control is unavailable`.
 
-If the tool schema offers no effort parameter, record the matrix effort as
-a target and the applied effort as unavailable. Use a separate `agy`
-session with an effort-configured model for work that requires `high` or
-above (or `strongest` advice). If no such session is available, report that
-work pending. A native reviewer can provide independent feedback while the
-required review remains pending.
+When `invoke_subagent` exposes explicit effort-suffixed `Gemini Neon (<Effort>)`
+values, pass them directly so both tier and effort apply natively. If the tool
+schema offers no effort parameter or effort-suffixed option for the selected
+model, record the matrix effort as a target and the applied effort as
+unavailable. Use a separate `agy` session with an effort-configured model for
+work that requires `high` or above (or `strongest` advice) when native dispatch
+cannot set it. If no such session is available, report that work pending. A
+native reviewer can provide independent feedback while the required review
+remains pending.
 
 For a separate session, check `agy models` for the account's available
 Gemini models and match the tier and effort from the table above. Where
