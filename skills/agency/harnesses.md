@@ -47,7 +47,7 @@ only when the user explicitly asks for it, or for an Advisor row
 | `cheap` | `flash_lite` | `gemini-4-hydrogen-low` | Locate, read and extract |
 | `mid` | `flash` | `gemini-4-hydrogen-{low,medium,high}` | Mechanical changes, routine implementation, research, approaches |
 | `top` | `Gemini Neon ({Low,Medium,High,XHigh})` | `gemini-4-neon-{low,medium,high,xhigh}` | Load-bearing implementation, design, merge-gating review, scope, orchestration; prefer explicit options over `pro` |
-| `strongest` | `Gemini Neon (XHigh)` *(Gemini fallback)* | `gemini-4-neon-xhigh` *(or Fable / Astra advisor when available)* | **Advisor only** — prefer Fable or Astra when available and permitted; otherwise `Gemini Neon (XHigh)` per `matrix.md`; never approaches, implementation, reviews, or orchestration |
+| `strongest` | `Gemini Neon (XHigh)` *(Gemini fallback)* | `gemini-4-neon-xhigh` *(Gemini fallback)* | **Advisor only** — prefer Fable or Astra via an external Claude Code/Codex session or exposed option when available and permitted; otherwise `Gemini Neon (XHigh)` per `matrix.md`; never approaches, implementation, reviews, or orchestration |
 
 Set `Model` explicitly on `invoke_subagent` and give the worker its role
 and scope (`research` for read-only exploration, `self` for tasks that edit
@@ -63,8 +63,8 @@ If the tool schema offers no effort parameter or explicit effort-suffixed
 option for the required tier or effort (for example, `flash` at `high`, or
 an account/version whose schema omits `Gemini Neon (<Effort>)`), record the
 matrix tier/effort as a target and what native dispatch could not control as
-unavailable. Use a separate `agy` session with an effort-configured model
-for work that requires `top`, `strongest` advice, or `high` and above when
+unavailable. Use a separate session with an effort-configured model
+for work that requires `top`, `strongest` advice (see below), or `high` and above when
 native dispatch cannot set it; if no separate session is available, report
 that work pending under `A required control is unavailable`. A native
 reviewer can provide independent feedback while the required review remains
