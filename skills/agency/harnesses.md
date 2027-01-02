@@ -44,29 +44,36 @@ asks for it.
 |---|---|---|---|
 | `cheap` | `flash_lite` | `gemini-4-hydrogen-low` | Locate, read and extract |
 | `mid` | `flash` | `gemini-4-hydrogen-{low,medium,high}` | Mechanical changes, routine implementation, research, approaches |
-| `top` | `Gemini Neon (Low\|Medium\|High\|XHigh)` | `gemini-4-neon-{low,medium,high,xhigh}` | Load-bearing implementation, design, merge-gating review, scope, orchestration. **Do not use the `pro` alias** — it resolves to Gemini Helium rather than Gemini Neon. |
-| `strongest` | *(separate session)* | `gemini-4-carbon-{medium,high}` | **Advisor only** — never implements, reviews, or orchestrates (`matrix.md` rule) |
+| `top` | `Gemini Neon ({Low,Medium,High,XHigh})` | `gemini-4-neon-{low,medium,high,xhigh}` | Load-bearing implementation, design, merge-gating review, scope, orchestration; prefer explicit options over `pro` |
+| `strongest` | *(separate session)* | `gemini-4-carbon-{medium,high}` | **Advisor only** — never approaches, implementation, reviews, or orchestration |
 
 Set `Model` explicitly on `invoke_subagent` and give the worker its role
 and scope (`research` for read-only exploration, `self` for tasks that edit
-files or run commands). For `top`-tier work, pass the explicit effort-suffixed
-`Gemini Neon (<Effort>)` value matching the matrix row — the `pro` alias
-resolves to Gemini Helium and must not be used for `top`-tier reviews, design,
-or load-bearing work. Do not route `strongest` (`gemini-4-carbon-*`) to
-approaches, implementation, reviews, or orchestration; if no separate session
-is available for an Advisor row, fall back to `Gemini Neon (High)` /
-`Gemini Neon (XHigh)` only as a tier-pending fallback under
-`A required control is unavailable`.
+files or run commands). When `invoke_subagent` exposes explicit
+effort-suffixed model values (such as `Gemini Neon (<Effort>)`), pass the
+value matching the matrix row directly so both tier and effort apply
+natively. Do not rely on the `pro` alias for `top`-tier work when explicit
+`Gemini Neon (<Effort>)` options are available: `pro` omits effort selection
+and can resolve to a different model (such as Gemini Helium) rather than
+Gemini Neon.
 
-When `invoke_subagent` exposes explicit effort-suffixed `Gemini Neon (<Effort>)`
-values, pass them directly so both tier and effort apply natively. If the tool
-schema offers no effort parameter or effort-suffixed option for the selected
-model, record the matrix effort as a target and the applied effort as
-unavailable. Use a separate `agy` session with an effort-configured model for
-work that requires `high` or above (or `strongest` advice) when native dispatch
-cannot set it. If no such session is available, report that work pending. A
-native reviewer can provide independent feedback while the required review
-remains pending.
+If the tool schema offers no effort parameter or explicit effort-suffixed
+option for the required tier or effort (for example, `flash` at `high`, or
+an account/version whose schema omits `Gemini Neon (<Effort>)`), record the
+matrix tier/effort as a target and what native dispatch could not control as
+unavailable. Use a separate `agy` session with an effort-configured model
+for work that requires `top`, `strongest` advice, or `high` and above when
+native dispatch cannot set it; if no separate session is available, report
+that work pending under `A required control is unavailable`. A native
+reviewer can provide independent feedback while the required review remains
+pending.
+
+For an Advisor row (`strongest`), if no `strongest` Gemini model is
+available on the user's plan, fall back to `top` (`Gemini Neon (High)` or
+`Gemini Neon (XHigh)`) per `matrix.md`. If `strongest` is available only
+via a separate session and none is available right now, report the
+`strongest` ruling pending under `A required control is unavailable` (any
+`Gemini Neon` pass provides `top`-tier feedback, not a `strongest` ruling).
 
 For a separate session, check `agy models` for the account's available
 Gemini models and match the tier and effort from the table above. Where
