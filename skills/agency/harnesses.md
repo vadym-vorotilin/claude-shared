@@ -3,9 +3,10 @@
 Use the task row in [matrix.md](matrix.md). Map the tier to a model from
 the current harness's own vendor by default (Claude in Claude Code, GPT in
 Codex, Gemini in Antigravity CLI), unless the user explicitly asks for
-another vendor. Report both the chosen setting and any inherited setting.
-Keep the brief, permissions and independence requirement when switching
-how a worker is launched.
+another vendor or the harness section notes a cross-vendor advisor option.
+Report both the chosen setting and any inherited setting. Keep the brief,
+permissions and independence requirement when switching how a worker is
+launched.
 
 ## Claude Code
 
@@ -36,16 +37,17 @@ See [Codex subagents](https://developers.openai.com/codex/subagents).
 
 ## Antigravity CLI
 
-Stay on Gemini models by default, even when `agy models` also lists other
-vendors' models; choose a non-Gemini model only when the user explicitly
-asks for it.
+Stay on Gemini models by default for execution and review, even when
+`agy models` also lists other vendors' models; choose a non-Gemini model
+only when the user explicitly asks for it, or for an Advisor row
+(`strongest`) when Fable or Astra is available as noted below.
 
 | Matrix tier | `invoke_subagent` `Model` | Separate `agy --model` family | Notes |
 |---|---|---|---|
 | `cheap` | `flash_lite` | `gemini-4-hydrogen-low` | Locate, read and extract |
 | `mid` | `flash` | `gemini-4-hydrogen-{low,medium,high}` | Mechanical changes, routine implementation, research, approaches |
 | `top` | `Gemini Neon ({Low,Medium,High,XHigh})` | `gemini-4-neon-{low,medium,high,xhigh}` | Load-bearing implementation, design, merge-gating review, scope, orchestration; prefer explicit options over `pro` |
-| `strongest` | *(separate session)* | `gemini-4-carbon-{medium,high}` | **Advisor only** — never approaches, implementation, reviews, or orchestration |
+| `strongest` | `Gemini Neon (XHigh)` *(Gemini fallback)* | `gemini-4-neon-xhigh` *(or Fable / Astra advisor when available)* | **Advisor only** — prefer Fable or Astra when available and permitted; otherwise `Gemini Neon (XHigh)` per `matrix.md`; never approaches, implementation, reviews, or orchestration |
 
 Set `Model` explicitly on `invoke_subagent` and give the worker its role
 and scope (`research` for read-only exploration, `self` for tasks that edit
@@ -68,22 +70,28 @@ that work pending under `A required control is unavailable`. A native
 reviewer can provide independent feedback while the required review remains
 pending.
 
-For an Advisor row (`strongest`), if no `strongest` Gemini model is
-available on the user's plan, fall back to `top` (`Gemini Neon (High)` or
-`Gemini Neon (XHigh)`) per `matrix.md`. If `strongest` is available only
-via a separate session and none is available right now, report the
-`strongest` ruling pending under `A required control is unavailable` (any
-`Gemini Neon` pass provides `top`-tier feedback, not a `strongest` ruling).
+For an Advisor row (`strongest`), prefer Fable or Astra (via an external
+Claude Code or Codex session, or an exposed Fable/Astra option when
+available and permitted by the user), following that harness's section above
+with a self-contained read-only brief. When staying on Gemini or when
+neither Fable nor Astra is available, use `Gemini Neon (XHigh)`
+(`gemini-4-neon-xhigh` in a separate `agy` session) as an independent
+advisor fallback per `matrix.md` (when no strongest tier is available on
+the plan, use `top`). If `XHigh` is unavailable on the account or schema,
+fall back to the highest available `Gemini Neon` effort (such as
+`Gemini Neon (High)`), and report any unmet effort requirement — or an
+explicitly requested cross-vendor advisor that is unavailable — under
+`A required control is unavailable`.
 
-For a separate session, check `agy models` for the account's available
+For a separate `agy` session, check `agy models` for the account's available
 Gemini models and match the tier and effort from the table above. Where
 `agy models` lists effort-suffixed Gemini model IDs, pick the variant
 matching the matrix row's effort rather than conflicting a suffixed
 `--model` with `--effort`, and pass `--effort` only when it agrees with or
 is accepted by the chosen model. If no available Gemini variant or
-`--effort` control reaches the row's required effort (for example `xhigh`
-on `gemini-4-carbon-*`), follow `A required control is unavailable` below.
-Always set the sandbox appropriate to the brief.
+`--effort` control reaches the row's required effort (for example, when an
+account's model list omits an `xhigh` variant), follow `A required control
+is unavailable` below. Always set the sandbox appropriate to the brief.
 
 ## A required control is unavailable
 
